@@ -1,0 +1,83 @@
+# AGENTS.md
+
+Instructions for any AI agent working in this repo. Keep this file short and current: rewrite lines in place, never add history.
+
+## What this is
+
+Inventory Nook: a web app that gives a small bookstore a friendlier layer on top of Square. It does two things:
+
+- **Data cleanup:** keeps book and bookish-item data clean for Square Online website (titles, categories, covers, variations).
+- **Book clubs:** a clear view of club nights, headcounts and attendees; later, check-in and gift card refunds.
+
+It is not a POS and never runs on the register. Square is the source of truth. The people using it are not technical.
+
+## How we work
+
+- Jessie reviews every change as a small pull request, like work from another developer. Build one user flow at a time, end to end (screen, server, Square), small enough to review in one sitting.
+- Before writing code for a flow, describe it in plain words: what the person does, what the app does, what changes in Square. Wait for agreement.
+- Every pull request gets a plain description: what changed and why.
+- A change is done when Jessie can explain each file, the checks pass, it works on staging, its help page is current, and any new environment variable is in `.env.example` and the README.
+
+## How to talk to Jessie
+
+- Plain words. No jargon, no walls of text, no fluff. Explain one thing at a time.
+- Before asking a question, check that the answer changes what gets built and that it isn't already in the code, this file or the plan. When you do ask, add one short line on why.
+- Don't give orders. We're a team.
+
+## Code rules
+
+- Boring and simple beats clever. If a file, layer or setting can't be explained in one sentence, simplify it.
+- Every new package needs a reason Jessie agrees with.
+- No shared helper until something is used in three places.
+- Plain names and a flat folder layout.
+- Every config setting gets a one-line comment saying why it's there.
+- Every Square call goes through one small set of functions, and gets its token from one "get the Square token for this store" function.
+- Cleanup rules (title format, categories, variations, problem checks) are plain functions with no framework code, and have unit tests.
+- Nothing named after a store in the code. Store-specific rules live in the settings file. Categories are read from Square, never hardcoded.
+
+## Stack
+
+- Nuxt (Vue) with TypeScript, hosted on Netlify.
+- Neon Postgres with Drizzle. Table changes are migration files (plain SQL), reviewed in the pull request, and run by hand: local, then staging, then live, before deploying code that needs them.
+- Better Auth: email and password, public sign-up off, optional passkeys. Two roles: staff and owner. Roles can't be set by the user.
+- Google Books for book data, behind one swappable function. Gemini free tier for alt text, product photos only.
+- In-app help pages with Nuxt Content: one short page per task.
+
+## Environments
+
+| Environment | Address                                                | Neon            | Square                           |
+| ----------- | ------------------------------------------------------ | --------------- | -------------------------------- |
+| Local       | `http://localhost:3000`                                | Local project   | Sandbox, Dev app, Dev store      |
+| Staging     | `https://staging.inventorynook.com` (`staging` branch) | Staging project | Sandbox, Main app, Staging store |
+| Live        | `https://inventorynook.com` (`main` branch)            | Live project    | Production, Main app, real store |
+
+- A value is an environment variable only if it's secret or differs between environments. Everything else goes in the settings file.
+- Variables start with `NUXT_` and are declared in `runtimeConfig` in `nuxt.config.ts` (none public). Better Auth gets its secret and address passed in from these.
+- No deploy previews and no database branches. Exactly three environments.
+
+## Safety rules
+
+- **This repo is public.** Never commit keys, `.env` files, Square data, catalog exports, customer names or emails, or screenshots with real data.
+- Never touch an item's price or custom attributes.
+- Before changing an item, save a "before" copy in `item_changes`, then send Square the version that was read. Square rejects the change if the item changed since.
+- Customer names and emails are read live from Square and never stored, logged, or sent to Gemini.
+- `book_index` is a cache: only ever written from Square, never edited by the app.
+- Every table we design has a `store_id` column. Better Auth's tables don't.
+- A gift card refund must never go out twice: use Square's duplicate-request key.
+
+## Square facts that shape the code
+
+- Access is through OAuth. Tokens are stored encrypted, renewed whenever they're more than 7 days old, with a weekly backup job on live (a standalone Netlify function).
+- The app polls Square; no webhooks yet. Ask only for what changed since the last check, including deletions.
+- Book club nights are items with `product_type` EVENT, created in Square (the API can't create them). Stock count = seats left. Total seats = tickets sold + seats left.
+- Shipping weight isn't in the API. Online-store visibility is read-only.
+- Image alt text is the image's `caption` field.
+
+## Commands
+
+<!-- Fill in as each slice adds them. -->
+
+- Run locally: _TBD_
+- Lint / type check / tests: _TBD_
+- Create a migration: _TBD_
+- Apply migrations: _TBD_
