@@ -23,5 +23,4 @@ On top of the "done" rule in `AGENTS.md`:
 ### Docs
 
 - **README:** what the app is, how to run it, where the keys go. Under a page.
-- **"How it works now" doc:** current rules and Square limits. Rewritten in place, no history.
 - **Help pages:** one short page per task, written for bookstore staff. A feature isn't done until its help page matches it.
