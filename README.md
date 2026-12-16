@@ -1,75 +1,42 @@
-# Nuxt Minimal Starter
+# Inventory Nook
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+A web app that gives a small bookstore a friendlier layer on top of Square:
 
-## Setup
+- **Data cleanup:** keeps book and bookish-item data clean for the store's Square Online website.
+- **Book clubs:** a clear view of club nights, headcounts and attendees.
 
-Make sure to install dependencies:
+Square stays the source of truth. The app never runs on the register.
+
+This is a pilot for one store. Working rules for anyone (or any AI agent) changing the code are in [`AGENTS.md`](AGENTS.md).
+
+## Run it locally
+
+You need Node 20 or newer and [pnpm](https://pnpm.io).
 
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
 pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+The app runs at `http://localhost:3000`.
 
-Build the application for production:
+## Where the keys go
 
-```bash
-# npm
-npm run build
+- **Local:** copy `.env.example` to `.env` and fill in the values. `.env` is git-ignored and never committed.
+- **Staging and live:** set in Netlify's environment variable settings, with a Production value and a `staging` branch value.
 
-# pnpm
-pnpm build
+| Variable | What it's for |
+| -------- | ------------- |
+| _None yet_ | |
 
-# yarn
-yarn build
+## Environments
 
-# bun
-bun run build
-```
+| Environment | Address | Branch |
+| ----------- | ------- | ------ |
+| Local | `http://localhost:3000` | any |
+| Staging | `https://staging.inventorynook.com` | `staging` |
+| Live | `https://inventorynook.com` | `main` |
 
-Locally preview production build:
+## License
 
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Copyright © 2026 Jessie Asher. All rights reserved. The code is public to read, but not licensed for reuse.
