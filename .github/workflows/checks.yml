@@ -1,0 +1,33 @@
+# Runs lint, type check and unit tests on every pull request.
+# Branch rules (S1.7) will require this to pass before anything merges.
+name: Checks
+
+on:
+  pull_request:
+
+# Read-only access to the repo; this workflow never needs to write anything.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs the pnpm version named in package.json's packageManager field.
+      - uses: pnpm/action-setup@v6
+
+      # Node 26 is the current LTS and matches local; cache reuses downloaded packages between runs.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      # --frozen-lockfile fails if package.json and pnpm-lock.yaml disagree.
+      # Install also runs `nuxt prepare`, which lint and type check need.
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
