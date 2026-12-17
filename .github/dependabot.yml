@@ -1,0 +1,28 @@
+# Dependabot version updates: monthly pull requests that keep packages current.
+# Security fixes are separate (turned on in repo settings) and always open against main.
+version: 2
+
+updates:
+  # npm packages (Dependabot reads pnpm-lock.yaml under this ecosystem).
+  - package-ecosystem: npm
+    directory: /
+    # Updates go through staging first, like any other change.
+    target-branch: staging
+    # Monthly keeps review load and live-deploy credits low for the pilot.
+    schedule:
+      interval: monthly
+    groups:
+      # Minor and patch bumps in one pull request; major bumps each get their own, since they can break things.
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  # The actions used in .github/workflows (checkout, setup-node, pnpm).
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: staging
+    schedule:
+      interval: monthly
+    groups:
+      # All action bumps in one pull request; there are only a few.
+      actions:
+        patterns: ['*']
