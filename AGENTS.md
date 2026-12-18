@@ -65,7 +65,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Before changing an item, save a "before" copy in `item_changes`, then send Square the version that was read. Square rejects the change if the item changed since.
 - Customer names and emails are read live from Square and never stored, logged, or sent to Gemini.
 - `book_index` is a cache: only ever written from Square, never edited by the app.
-- Every table we design has a `store_id` column. Better Auth's tables don't.
+- Every table we design has a `store_id` column, except `stores` itself. Better Auth's tables don't.
 - A gift card refund must never go out twice: use Square's duplicate-request key.
 
 ## Square facts that shape the code
@@ -78,9 +78,8 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 
 ## Commands
 
-<!-- Fill in as each slice adds them. -->
-
-- Run locally: _TBD_
-- Lint / type check / tests: _TBD_
-- Create a migration: _TBD_
-- Apply migrations: _TBD_
+- Run locally: `pnpm dev`
+- Lint / type check / tests: `pnpm lint`, `pnpm typecheck`, `pnpm test`
+- Create a migration: `pnpm db:generate --name=what_changed`
+- Apply migrations: `pnpm db:migrate`
+- Only Jessie runs the two `db:` commands. They open `.env`, and `db:migrate` changes a real database.
