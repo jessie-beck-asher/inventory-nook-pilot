@@ -1,6 +1,8 @@
 <template>
   <div>
     <NuxtRouteAnnouncer />
-    <NuxtWelcome />
+    <main>
+      <h1>Inventory Nook</h1>
+    </main>
   </div>
 </template>

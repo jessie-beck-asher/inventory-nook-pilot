@@ -11,6 +11,9 @@ export default defineNuxtConfig({
 
   // Secrets and values that differ between local, staging and live.
   // Each one is filled from a NUXT_ environment variable (.env locally, Netlify for staging and live).
-  // None are public, so none reach the browser. Each slice adds its own.
-  runtimeConfig: {},
+  // None are public, so only the server can read them. Each slice adds its own.
+  runtimeConfig: {
+    // This environment's own web address, from NUXT_APP_URL. Empty here so a missing value is easy to spot.
+    appUrl: '',
+  },
 })
