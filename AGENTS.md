@@ -41,7 +41,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Neon Postgres with Drizzle. Table changes are migration files (plain SQL), reviewed in the pull request, and run by hand: local, then staging, then live, before deploying code that needs them.
 - Better Auth: email and password, public sign-up off, optional passkeys. Two roles: staff and owner. Roles can't be set by the user.
 - Google Books for book data, behind one swappable function. Gemini free tier for alt text, product photos only.
-- In-app help pages with Nuxt Content: one short page per task.
+- In-app help pages are plain Vue pages in `app/pages/help`: one short page per task.
 
 ## Environments
 
