@@ -31,6 +31,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - No shared helper until something is used in three places.
 - Plain names and a flat folder layout.
 - Every config setting gets a one-line comment saying why it's there.
+- Outside config files, notes about a block of code go in one short comment above it, not inside. Skip anything the names already say.
 - Every Square call goes through one small set of functions, and gets its token from one "get the Square token for this store" function.
 - Cleanup rules (title format, categories, variations, problem checks) are plain functions with no framework code, and have unit tests.
 - Nothing named after a store in the code. Store-specific rules live in the settings file. Categories are read from Square, never hardcoded.
