@@ -53,7 +53,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 | Live        | `https://inventorynook.com` (`main` branch)            | Live project    | Production, Main app, real store |
 
 - A value is an environment variable only if it's secret or differs between environments. Everything else goes in the settings file.
-- Variables start with `NUXT_` and are declared in `runtimeConfig` in `nuxt.config.ts` (none public). Better Auth gets its secret and address passed in from these.
+- Variables start with `NUXT_` and are declared in `runtimeConfig` in `nuxt.config.ts` (none public). Better Auth gets its secret and address passed in from these. The exception is `STAGING_DATABASE_URL`, which only the staging migrate command uses.
 - No deploy previews and no database branches. Exactly three environments.
 
 ## Safety rules
@@ -81,5 +81,5 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Run locally: `pnpm dev`
 - Lint / type check / tests: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - Create a migration: `pnpm db:generate --name=what_changed`
-- Apply migrations: `pnpm db:migrate`
-- Only Jessie runs the two `db:` commands. They open `.env`, and `db:migrate` changes a real database.
+- Apply migrations: `pnpm db:migrate` (local), `pnpm db:migrate:staging` (staging), `pnpm db:migrate:live` (live, asks for the address).
+- Only Jessie runs the `db:` commands. They open `.env`, and the migrate ones change a real database.

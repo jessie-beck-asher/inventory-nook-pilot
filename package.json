@@ -15,7 +15,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:staging": "DB_TARGET=staging drizzle-kit migrate",
+    "db:migrate:live": "bash -c 'read -rsp \"Paste the live database address: \" NUXT_DATABASE_URL && export NUXT_DATABASE_URL && drizzle-kit migrate'"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

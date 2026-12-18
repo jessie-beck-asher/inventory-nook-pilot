@@ -22,21 +22,27 @@ The app runs at `http://localhost:3000`.
 
 ## Change the database
 
-Tables are described in `server/database/schema.ts`. After changing that file:
+Tables are described in `server/database/schema.ts`. After changing that file, write the change as a SQL file:
 
 ```bash
 pnpm db:generate --name=what_changed
+```
+
+Read the new file in `server/database/migrations`. If it looks right, run it on your local database:
+
+```bash
 pnpm db:migrate
 ```
 
-- `db:generate` writes the change as a SQL file in `server/database/migrations`. Read it before going further.
-- `db:migrate` runs any new SQL files on the database in `NUXT_DATABASE_URL`, which is the local one by default.
-
 Run migrations in this order, always before the code that needs them is deployed:
 
-1. **Local:** while building the change.
-2. **Staging:** before merging the pull request into `staging`.
-3. **Live:** before merging `staging` into `main`.
+1. **Local:** `pnpm db:migrate`, while building the change.
+2. **Staging:** `pnpm db:migrate:staging`, before merging the pull request into `staging`.
+3. **Live:** `pnpm db:migrate:live`, before merging `staging` into `main`.
+
+All of them run from your computer and never use Netlify's variables. Local and staging use the addresses in `.env`.
+
+Live asks for the address each time, so it can't change anything by accident. Copy it from the live project in Neon, with connection pooling off, and paste it without quotes. Nothing shows as you paste, and it isn't saved anywhere.
 
 Once a migration has run anywhere, leave its file alone and make a new one for the next change.
 
