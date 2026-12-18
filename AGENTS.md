@@ -58,6 +58,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 ## Safety rules
 
 - **Never touch `.env`.** Don't open, read, search, print, create, edit or delete it, for any reason. Only Jessie does. If it needs a change, tell her which variable to add. `.env.example` is fine to edit.
+- **Config values stay on the server.** Read `runtimeConfig` only in files under `server/`, never in pages, components or anything else under `app/`. Never send a config value to the browser or write one into a file.
 - **This repo is public.** Never commit keys, `.env` files, Square data, catalog exports, customer names or emails, or screenshots with real data.
 - Never touch an item's price or custom attributes.
 - Before changing an item, save a "before" copy in `item_changes`, then send Square the version that was read. Square rejects the change if the item changed since.

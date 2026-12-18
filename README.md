@@ -25,10 +25,6 @@ The app runs at `http://localhost:3000`.
 - **Local:** copy `.env.example` to `.env` and fill in the values. `.env` is git-ignored and never committed.
 - **Staging and live:** set in Netlify's environment variable settings, with a Production value and a `staging` branch value.
 
-| Variable | What it's for |
-| -------- | ------------- |
-| _None yet_ | |
-
 ## Environments
 
 | Environment | Address | Branch |
