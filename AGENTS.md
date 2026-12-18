@@ -16,7 +16,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Jessie reviews every change as a small pull request, like work from another developer. Build one user flow at a time, end to end (screen, server, Square), small enough to review in one sitting.
 - Before writing code for a flow, describe it in plain words: what the person does, what the app does, what changes in Square. Wait for agreement.
 - Every pull request gets a plain description: what changed and why.
-- A change is done when Jessie can explain each file, the checks pass, it works on staging, its help page is current, and any new environment variable is in `.env.example` and the README.
+- A change is done when Jessie can explain each file, the checks pass, it works on staging, its help page is current, and any new environment variable is in `.env.example`, the only list of them.
 
 ## How to talk to Jessie
 
@@ -57,6 +57,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 
 ## Safety rules
 
+- **Never touch `.env`.** Don't open, read, search, print, create, edit or delete it, for any reason. Only Jessie does. If it needs a change, tell her which variable to add. `.env.example` is fine to edit.
 - **This repo is public.** Never commit keys, `.env` files, Square data, catalog exports, customer names or emails, or screenshots with real data.
 - Never touch an item's price or custom attributes.
 - Before changing an item, save a "before" copy in `item_changes`, then send Square the version that was read. Square rejects the change if the item changed since.
