@@ -1,8 +1,8 @@
 import { defineConfig } from "drizzle-kit";
 
 /**
- * The database to change. Drizzle loads .env itself, so both addresses come from there.
- * DB_TARGET: Set to "staging" by `pnpm db:migrate:staging`. Without it, the local database is used.
+ * The database to change. Drizzle loads .env itself, so local and staging come from there. Live is pasted in.
+ * DB_TARGET: Set by each migrate command. "staging" uses STAGING_DATABASE_URL; "local" and "live" use NUXT_DATABASE_URL.
  */
 const databaseUrl =
   process.env.DB_TARGET === "staging"
