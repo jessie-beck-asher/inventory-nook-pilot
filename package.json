@@ -13,15 +13,22 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "env -u NUXT_DATABASE_URL DB_TARGET=local drizzle-kit migrate",
+    "db:migrate:staging": "env -u STAGING_DATABASE_URL DB_TARGET=staging drizzle-kit migrate",
+    "db:migrate:live": "env -u DOTENV_CONFIG_OVERRIDE DB_TARGET=live bash -c 'read -rsp \"Paste the live database address: \" NUXT_DATABASE_URL && export NUXT_DATABASE_URL && drizzle-kit migrate'"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "drizzle-orm": "^0.45.4",
     "nuxt": "^4.7.1",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",

@@ -30,7 +30,8 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Every new package needs a reason Jessie agrees with.
 - No shared helper until something is used in three places.
 - Plain names and a flat folder layout.
-- Every config setting gets a one-line comment saying why it's there.
+- Comments go in one JSDoc-style block above the code, never inside it. Give each setting, column or parameter its own line, `name: what it does`. Only skip the obvious ones, like `name`.
+- The exception is `nuxt.config.ts`: it's a long, growing list, so each setting gets a one-line comment right above it.
 - Every Square call goes through one small set of functions, and gets its token from one "get the Square token for this store" function.
 - Cleanup rules (title format, categories, variations, problem checks) are plain functions with no framework code, and have unit tests.
 - Nothing named after a store in the code. Store-specific rules live in the settings file. Categories are read from Square, never hardcoded.
@@ -52,7 +53,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 | Live        | `https://inventorynook.com` (`main` branch)            | Live project    | Production, Main app, real store |
 
 - A value is an environment variable only if it's secret or differs between environments. Everything else goes in the settings file.
-- Variables start with `NUXT_` and are declared in `runtimeConfig` in `nuxt.config.ts` (none public). Better Auth gets its secret and address passed in from these.
+- Variables start with `NUXT_` and are declared in `runtimeConfig` in `nuxt.config.ts` (none public). Better Auth gets its secret and address passed in from these. The exception is `STAGING_DATABASE_URL`, which only the staging migrate command uses.
 - No deploy previews and no database branches. Exactly three environments.
 
 ## Safety rules
@@ -64,7 +65,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Before changing an item, save a "before" copy in `item_changes`, then send Square the version that was read. Square rejects the change if the item changed since.
 - Customer names and emails are read live from Square and never stored, logged, or sent to Gemini.
 - `book_index` is a cache: only ever written from Square, never edited by the app.
-- Every table we design has a `store_id` column. Better Auth's tables don't.
+- Every table we design has a `store_id` column, except `stores` itself. Better Auth's tables don't.
 - A gift card refund must never go out twice: use Square's duplicate-request key.
 
 ## Square facts that shape the code
@@ -77,9 +78,8 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 
 ## Commands
 
-<!-- Fill in as each slice adds them. -->
-
-- Run locally: _TBD_
-- Lint / type check / tests: _TBD_
-- Create a migration: _TBD_
-- Apply migrations: _TBD_
+- Run locally: `pnpm dev`
+- Lint / type check / tests: `pnpm lint`, `pnpm typecheck`, `pnpm test`
+- Create a migration: `pnpm db:generate --name=what_changed`
+- Apply migrations: `pnpm db:migrate` (local), `pnpm db:migrate:staging` (staging), `pnpm db:migrate:live` (live, asks for the address).
+- Only Jessie runs the `db:` commands. They open `.env`, and the migrate ones change a real database.

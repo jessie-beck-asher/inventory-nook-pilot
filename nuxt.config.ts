@@ -15,5 +15,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // This environment's own web address, from NUXT_APP_URL. Empty here so a missing value is easy to spot.
     appUrl: '',
+
+    // How to reach this environment's own Neon database, from NUXT_DATABASE_URL. Secret.
+    databaseUrl: '',
   },
 })
