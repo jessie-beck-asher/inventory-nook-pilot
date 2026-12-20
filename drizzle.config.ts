@@ -12,13 +12,13 @@ const databaseUrl =
 /**
  * Used only by the `pnpm db:` commands, never by the app.
  * dialect: Tells Drizzle to write Postgres SQL.
- * schema: Where the tables are described.
+ * schema: Where the tables are described: ours, then Better Auth's.
  * out: Where the generated SQL files go.
  * dbCredentials: The address picked above. If it's missing, Drizzle stops with an error.
  */
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./server/database/schema.ts",
+  schema: ["./server/database/schema.ts", "./server/database/auth-schema.ts"],
   out: "./server/database/migrations",
   dbCredentials: { url: databaseUrl ?? "" },
 });
