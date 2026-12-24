@@ -11,7 +11,7 @@ This is a pilot for one store. Working rules for anyone (or any AI agent) changi
 
 ## Run it locally
 
-You need Node 20 or newer and [pnpm](https://pnpm.io).
+You need Node 26, the version in `.nvmrc` (with nvm, run `nvm use`), and [pnpm](https://pnpm.io). The `user:create` commands need Node 22.18 or newer, which runs TypeScript files directly.
 
 ```bash
 pnpm install
@@ -45,6 +45,25 @@ All of them run from your computer and never use Netlify's variables. Local and 
 Live asks for the address each time, so it can't change anything by accident. Copy it from the live project in Neon, with connection pooling off, and paste it without quotes. Nothing shows as you paste, and it isn't saved anywhere.
 
 Once a migration has run anywhere, leave its file alone and make a new one for the next change.
+
+## Accounts
+
+There's no sign-up page. To add someone who can sign in:
+
+```bash
+pnpm user:create            # local
+pnpm user:create:staging    # staging
+```
+
+It asks for a name, email and password, and tells you which database it's adding to. Passwords don't show as you type.
+
+Every page, including Help, needs sign-in. So does every server route under `/api/`, except `/api/auth/`, which handles signing in.
+
+**Forgot a password on local or staging?** In that project's SQL Editor in Neon, delete the person, then run the command again. Their sign-ins are deleted with them.
+
+```sql
+delete from "user" where email = 'person@example.com';
+```
 
 ## Where the keys go
 

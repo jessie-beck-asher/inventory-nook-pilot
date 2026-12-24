@@ -2,4 +2,11 @@
 // Add project-specific rules as arguments to withNuxt() only when we need them.
 import withNuxt from './.nuxt/eslint.config.mjs'
 
-export default withNuxt()
+/**
+ * vue/block-order: Every .vue file goes template, then script, then style.
+ */
+export default withNuxt({
+  rules: {
+    'vue/block-order': ['error', { order: ['template', 'script', 'style'] }],
+  },
+})

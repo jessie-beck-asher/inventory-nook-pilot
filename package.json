@@ -17,10 +17,13 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "env -u NUXT_DATABASE_URL DB_TARGET=local drizzle-kit migrate",
     "db:migrate:staging": "env -u STAGING_DATABASE_URL DB_TARGET=staging drizzle-kit migrate",
-    "db:migrate:live": "env -u DOTENV_CONFIG_OVERRIDE DB_TARGET=live bash -c 'read -rsp \"Paste the live database address: \" NUXT_DATABASE_URL && export NUXT_DATABASE_URL && drizzle-kit migrate'"
+    "db:migrate:live": "env -u DOTENV_CONFIG_OVERRIDE DB_TARGET=live bash -c 'read -rsp \"Paste the live database address: \" NUXT_DATABASE_URL && export NUXT_DATABASE_URL && drizzle-kit migrate'",
+    "user:create": "env -u NUXT_DATABASE_URL DB_TARGET=local node --env-file=.env scripts/create-user.ts",
+    "user:create:staging": "env -u STAGING_DATABASE_URL DB_TARGET=staging node --env-file=.env scripts/create-user.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "nuxt": "^4.7.1",
     "vue": "^3.5.46",

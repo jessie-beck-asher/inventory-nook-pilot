@@ -1,7 +1,3 @@
-<script setup lang="ts">
-useHead({ title: 'Getting help' })
-</script>
-
 <template>
   <main>
     <h1>Getting help</h1>
@@ -9,3 +5,7 @@ useHead({ title: 'Getting help' })
     <NuxtLink to="/help">Back to Help</NuxtLink>
   </main>
 </template>
+
+<script setup lang="ts">
+useHead({ title: 'Getting help' })
+</script>

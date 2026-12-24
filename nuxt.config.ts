@@ -18,5 +18,8 @@ export default defineNuxtConfig({
 
     // How to reach this environment's own Neon database, from NUXT_DATABASE_URL. Secret.
     databaseUrl: '',
+
+    // Signs sign-in cookies so they can't be faked, from NUXT_AUTH_SECRET. Secret.
+    authSecret: '',
   },
 })
