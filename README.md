@@ -11,7 +11,7 @@ This is a pilot for one store. Working rules for anyone (or any AI agent) changi
 
 ## Run it locally
 
-You need Node 20 or newer and [pnpm](https://pnpm.io).
+You need Node 26, the version in `.nvmrc` (with nvm, run `nvm use`), and [pnpm](https://pnpm.io). The `user:create` commands need Node 22.18 or newer, which runs TypeScript files directly.
 
 ```bash
 pnpm install

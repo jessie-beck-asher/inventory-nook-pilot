@@ -41,16 +41,25 @@ const signingIn = ref(false);
 /**
  * Signs in, then goes to the page the person was trying to reach.
  * error.status: 401 is a wrong email or password, 429 is too many tries in a few seconds.
+ * catch: The request never got an answer, for example the internet dropped. It gets the general message.
+ * finally: Turns the button back on whatever happened, so they can try again.
  * redirect: Where they were headed. Only a path on this site is used, so a link can't send them to another site.
  */
 async function signIn() {
   errorMessage.value = "";
   signingIn.value = true;
-  const { error } = await authClient.signIn.email({
-    email: email.value,
-    password: password.value,
-  });
-  signingIn.value = false;
+  let error;
+  try {
+    ({ error } = await authClient.signIn.email({
+      email: email.value,
+      password: password.value,
+    }));
+  } catch {
+    errorMessage.value = "Something went wrong. Try again in a minute.";
+    return;
+  } finally {
+    signingIn.value = false;
+  }
 
   if (error) {
     if (error.status === 401) {

@@ -27,6 +27,7 @@ if (!databaseUrl) {
  * Asks questions in the terminal. While `hidden` is true, typing doesn't show, so passwords stay off the screen.
  * question: Shown questions go through the terminal itself, so redrawing the line as you type keeps the question.
  * Hidden questions are written straight to the screen, since the terminal's own output is muted for them.
+ * Passwords come back exactly as typed, spaces included, so they match what's typed at sign-in.
  */
 let hidden = false;
 const screen = new Writable({
@@ -46,7 +47,7 @@ async function ask(question: string, hide = false) {
   const answer = await terminal.question("");
   hidden = false;
   process.stdout.write("\n");
-  return answer.trim();
+  return answer;
 }
 
 /**
