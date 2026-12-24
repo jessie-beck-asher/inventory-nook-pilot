@@ -67,6 +67,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Customer names and emails are read live from Square and never stored, logged, or sent to Gemini.
 - `book_index` is a cache: only ever written from Square, never edited by the app.
 - Every table we design has a `store_id` column, except `stores` itself. Better Auth's tables don't.
+- **Everything needs sign-in.** `app/middleware/auth.global.ts` locks every page and `server/middleware/auth.ts` locks every `/api/` route, so new ones are locked without extra code. Only `/sign-in` and `/api/auth/` are open. Never add an exception without Jessie agreeing.
 - A gift card refund must never go out twice: use Square's duplicate-request key.
 
 ## Square facts that shape the code
@@ -83,4 +84,5 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Lint / type check / tests: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - Create a migration: `pnpm db:generate --name=what_changed`
 - Apply migrations: `pnpm db:migrate` (local), `pnpm db:migrate:staging` (staging), `pnpm db:migrate:live` (live, asks for the address).
-- Only Jessie runs the `db:` commands. They open `.env`, and the migrate ones change a real database.
+- Add a person who can sign in: `pnpm user:create` (local), `pnpm user:create:staging` (staging).
+- Only Jessie runs the `db:` and `user:` commands. They open `.env` and change a real database.

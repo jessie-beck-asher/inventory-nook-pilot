@@ -46,6 +46,25 @@ Live asks for the address each time, so it can't change anything by accident. Co
 
 Once a migration has run anywhere, leave its file alone and make a new one for the next change.
 
+## Accounts
+
+There's no sign-up page. To add someone who can sign in:
+
+```bash
+pnpm user:create            # local
+pnpm user:create:staging    # staging
+```
+
+It asks for a name, email and password, and tells you which database it's adding to. Passwords don't show as you type.
+
+Every page, including Help, needs sign-in. So does every server route under `/api/`, except `/api/auth/`, which handles signing in.
+
+**Forgot a password on local or staging?** In that project's SQL Editor in Neon, delete the person, then run the command again. Their sign-ins are deleted with them.
+
+```sql
+delete from "user" where email = 'person@example.com';
+```
+
 ## Where the keys go
 
 - **Local:** copy `.env.example` to `.env` and fill in the values. `.env` is git-ignored and never committed.

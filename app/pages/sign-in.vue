@@ -25,6 +25,7 @@
         {{ signingIn ? "Signing in…" : "Sign in" }}
       </button>
     </form>
+    <p>Can't sign in? Ask a store owner for help.</p>
   </main>
 </template>
 
