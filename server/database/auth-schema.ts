@@ -3,20 +3,31 @@ import {
   boolean,
   index,
   integer,
+  pgEnum,
   pgTable,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import { stores } from "./schema.ts";
 
 /**
  * Better Auth's tables. Better Auth decides the columns, so changes come from its generator, not by hand.
+ * The exceptions are role, storeId and canEditItems on the user table, which are ours.
  */
+
+/**
+ * The only two roles. Postgres refuses anything else, so a typo in a hand-written SQL update can't get saved.
+ */
+export const userRole = pgEnum("user_role", ["staff", "owner"]);
 
 /**
  * One row per person who can sign in.
  * emailVerified: Not used yet. Better Auth needs the column.
  * image: Not used. Better Auth needs the column.
  * updatedAt: Drizzle sets this to the current time on every change.
+ * role: Owners can do everything. Staff can view everything, and do what's switched on for them. New people start as staff.
+ * storeId: The store they belong to. Empty until it's set, since accounts are made first. A store with people can't be deleted.
+ * canEditItems: Whether a staff member can edit books and bookish items. Off until an owner switches it on.
  */
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -29,6 +40,9 @@ export const user = pgTable("user", {
     .defaultNow()
     .$onUpdate(() => new Date())
     .notNull(),
+  role: userRole("role").default("staff").notNull(),
+  storeId: integer("store_id").references(() => stores.id),
+  canEditItems: boolean("can_edit_items").default(false).notNull(),
 });
 
 /**

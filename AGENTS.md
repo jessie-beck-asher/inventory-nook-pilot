@@ -66,7 +66,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Before changing an item, save a "before" copy in `item_changes`, then send Square the version that was read. Square rejects the change if the item changed since.
 - Customer names and emails are read live from Square and never stored, logged, or sent to Gemini.
 - `book_index` is a cache: only ever written from Square, never edited by the app.
-- Every table we design has a `store_id` column, except `stores` itself. Better Auth's tables don't.
+- Every table we design has a `store_id` column, except `stores` itself. Of Better Auth's tables, only `user` has one.
 - **Everything needs sign-in.** `app/middleware/auth.global.ts` locks every page and `server/middleware/auth.ts` locks every `/api/` route, so new ones are locked without extra code. Only `/sign-in` and `/api/auth/` are open. Never add an exception without Jessie agreeing.
 - A gift card refund must never go out twice: use Square's duplicate-request key.
 
