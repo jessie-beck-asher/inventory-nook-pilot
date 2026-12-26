@@ -55,7 +55,7 @@ pnpm user:create            # local
 pnpm user:create:staging    # staging
 ```
 
-It asks for a name, email and password, and tells you which database it's adding to. Passwords don't show as you type.
+It asks for a name, email and password, and tells you which database it's adding to. Passwords don't show as you type. There's no command for live yet; it gets added before live needs its first owner.
 
 New people start as staff with no store.
 
@@ -75,13 +75,16 @@ Each new database needs its first owner set up by hand. Run the migrations and a
    insert into stores (name) values ('Store name') returning id;
    ```
 
-2. Make the person an owner of it, using that `id` for `store_id`:
+2. Make the person an owner of it, using that `id` for `store_id`. This returns the saved row:
 
    ```sql
-   update "user" set role = 'owner', store_id = 1 where email = 'person@example.com';
+   update "user" set role = 'owner', store_id = 1 where email = 'person@example.com'
+   returning email, role, store_id;
    ```
 
-To check it worked, sign in and open `/api/test`. That route doesn't exist, so an owner gets a 404. A 403 means they're still staff.
+Check that the row shows `owner` and the right `store_id`. No row means the email didn't match anyone.
+
+To check the app sees it too, sign in and open `/api/test`. That route doesn't exist, so an owner gets a 404. A 403 means they're still staff.
 
 ### Who can do what
 
