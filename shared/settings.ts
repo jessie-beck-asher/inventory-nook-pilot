@@ -7,4 +7,9 @@
 //
 // Every setting gets a one-line comment saying why it's there.
 
-export const settings = {} as const
+import type { ApiRule } from './access'
+
+export const settings = {
+  // Who can use each group of server routes. A route that isn't listed is owner-only. Empty until the first routes arrive.
+  apiRules: [] as ApiRule[],
+} as const
