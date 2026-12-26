@@ -55,15 +55,42 @@ pnpm user:create            # local
 pnpm user:create:staging    # staging
 ```
 
-It asks for a name, email and password, and tells you which database it's adding to. Passwords don't show as you type.
+It asks for a name, email and password, and tells you which database it's adding to. Passwords don't show as you type. There's no command for live yet; it gets added before live needs its first owner.
 
-Every page, including Help, needs sign-in. So does every server route under `/api/`, except `/api/auth/`, which handles signing in.
+New people start as staff with no store.
 
-**Forgot a password on local or staging?** In that project's SQL Editor in Neon, delete the person, then run the command again. Their sign-ins are deleted with them.
+**Forgot a password on local or staging?** In that project's SQL Editor in Neon, delete the person, then run the command again. Their sign-ins are deleted with them, and they come back as staff with no store, so an owner needs the update below again.
 
 ```sql
 delete from "user" where email = 'person@example.com';
 ```
+
+### The first owner
+
+Each new database needs its first owner set up by hand. Run the migrations and add the person's account first. Then, in that database's SQL editor in Neon:
+
+1. Add the store. This returns its `id`:
+
+   ```sql
+   insert into stores (name) values ('Store name') returning id;
+   ```
+
+2. Make the person an owner of it, using that `id` for `store_id`. This returns the saved row:
+
+   ```sql
+   update "user" set role = 'owner', store_id = 1 where email = 'person@example.com'
+   returning email, role, store_id;
+   ```
+
+Check that the row shows `owner` and the right `store_id`. No row means the email didn't match anyone.
+
+To check the app sees it too, sign in and open `/api/test`. That route doesn't exist, so an owner gets a 404. A 403 means they're still staff.
+
+### Who can do what
+
+Every page, including Help, needs sign-in. So does every server route under `/api/`, except `/api/auth/`, which handles signing in.
+
+Owners can do everything. What staff can do on each server route is set in `shared/settings.ts`, and a route that isn't listed there is owner-only.
 
 ## Where the keys go
 
