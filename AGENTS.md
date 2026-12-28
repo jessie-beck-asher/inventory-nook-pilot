@@ -61,7 +61,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 ## Safety rules
 
 - **Never touch `.env`.** Don't open, read, search, print, create, edit or delete it, for any reason. Only Jessie does. If it needs a change, tell her which variable to add. `.env.example` is fine to edit.
-- **Config values stay on the server.** Read `runtimeConfig` only in files under `server/`, never in pages, components or anything else under `app/`. Never send a config value to the browser or write one into a file.
+- **Config values stay on the server.** Read `runtimeConfig` only in files under `server/`, never in pages, components or anything else under `app/`. Never send a config value to the browser or write one into a file. The one exception is the Square application ID: it isn't secret, and it has to be in the link to Square.
 - **This repo is public.** Never commit keys, `.env` files, Square data, catalog exports, customer names or emails, or screenshots with real data.
 - Never touch an item's price or custom attributes.
 - Before changing an item, save a "before" copy in `item_changes`, then send Square the version that was read. Square rejects the change if the item changed since.
@@ -69,7 +69,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - `book_index` is a cache: only ever written from Square, never edited by the app.
 - Every table we design has a `store_id` column, except `stores` itself. Of Better Auth's tables, only `user` has one.
 - **Everything needs sign-in.** `app/middleware/auth.global.ts` locks every page and `server/middleware/auth.ts` locks every `/api/` route, so new ones are locked without extra code. Only `/sign-in`, `/set-password`, `/forgot-password` and `/api/auth/` are open. Never add an exception without Jessie agreeing.
-- **Access is checked on the server.** Owners can do everything. For staff, each group of `/api/` routes needs a rule in `apiRules` in `shared/settings.ts`; without one it's owner-only. GET requests must never change anything, because viewing and changing have separate rules. Pages hide links people can't use (`useState("user")` holds who's signed in) and show "You don't have access to this" when the server answers 403.
+- **Access is checked on the server.** Owners can do everything. For staff, each group of `/api/` routes needs a rule in `apiRules` in `shared/settings.ts`; without one it's owner-only. GET requests must never change a store's items, stock or anything else in Square, because viewing and changing have separate rules. Pages hide links people can't use (`useState("user")` holds who's signed in) and show "You don't have access to this" when the server answers 403.
 - A gift card refund must never go out twice: use Square's duplicate-request key.
 
 ## Square facts that shape the code

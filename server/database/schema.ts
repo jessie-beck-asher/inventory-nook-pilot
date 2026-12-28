@@ -15,3 +15,20 @@ export const stores = pgTable("stores", {
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * A store's connection to Square. One row per store, so a store can only have one Square account.
+ * storeId: Which store it belongs to.
+ * merchantId: Square's ID for the account, so connecting a different one later can be noticed.
+ * accessToken, refreshToken: Encrypted. The first lets the app into the store, the second gets a new one when it runs out.
+ * expiresAt: When the access token stops working. Square gives them 30 days.
+ */
+export const squareConnection = pgTable("square_connection", {
+  storeId: integer("store_id")
+    .primaryKey()
+    .references(() => stores.id),
+  merchantId: text("merchant_id").notNull(),
+  accessToken: text("access_token").notNull(),
+  refreshToken: text("refresh_token").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});

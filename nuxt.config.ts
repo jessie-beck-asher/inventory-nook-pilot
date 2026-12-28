@@ -24,5 +24,17 @@ export default defineNuxtConfig({
 
     // Lets the app send email through Resend, from NUXT_RESEND_API_KEY. Secret.
     resendApiKey: '',
+
+    // Which Square to use, from NUXT_SQUARE_ENVIRONMENT: sandbox, or production on live.
+    squareEnvironment: '',
+
+    // Our app's ID with Square, from NUXT_SQUARE_APPLICATION_ID. Not secret: it shows in the address when an owner connects.
+    squareApplicationId: '',
+
+    // Proves to Square that it's really our app, from NUXT_SQUARE_APPLICATION_SECRET. Secret.
+    squareApplicationSecret: '',
+
+    // Encrypts the Square tokens in the database, from NUXT_TOKEN_ENCRYPTION_KEY. Secret.
+    tokenEncryptionKey: '',
   },
 })
