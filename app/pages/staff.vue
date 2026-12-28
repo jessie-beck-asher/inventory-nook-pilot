@@ -15,16 +15,26 @@
             <strong>{{ person.name }}</strong> ({{ person.email }})
           </p>
           <p v-if="person.role === 'owner'">Owner: can do everything</p>
-          <label v-else>
-            <input
-              v-model="person.canEditItems"
-              type="checkbox"
-              :aria-describedby="`name-${person.id}`"
+          <template v-else>
+            <label>
+              <input
+                v-model="person.canEditItems"
+                type="checkbox"
+                :aria-describedby="`name-${person.id}`"
+                :disabled="savingIds.has(person.id)"
+                @change="saveToggle(person)"
+              >
+              Can edit books and items
+            </label>
+            <button
+              type="button"
+              :aria-label="`Remove ${person.name}`"
               :disabled="savingIds.has(person.id)"
-              @change="saveToggle(person)"
+              @click="removePerson(person)"
             >
-            Can edit books and items
-          </label>
+              Remove
+            </button>
+          </template>
         </li>
       </ul>
     </template>
@@ -54,7 +64,7 @@ const savingIds = ref(new Set<string>());
  * Saves a toggle as soon as it's clicked, then reloads the list, so the page always shows what's really saved.
  * catch: The change may still have saved, for example if the internet dropped before the answer came back.
  * person: The staff member, with canEditItems already set to the new value by the checkbox.
- * savingIds: Whose toggles are being saved. Each can't be clicked again until its own save is finished.
+ * savingIds: Who is being saved or removed. Their buttons can't be clicked again until that's finished.
  * refresh: Reloads the list. If that fails too, the page says it couldn't load instead of showing a guess.
  */
 async function saveToggle(person: {
@@ -71,6 +81,31 @@ async function saveToggle(person: {
     });
   } catch {
     saveError.value = `Couldn't confirm the change for ${person.name}. The list shows what's saved now.`;
+  } finally {
+    await refresh();
+    savingIds.value.delete(person.id);
+  }
+}
+
+/**
+ * Asks first, then removes someone and reloads the list, so the page always shows who's really there.
+ * confirm: The browser's own OK or Cancel question.
+ * catch: They may still have been removed, for example if the internet dropped before the answer came back.
+ */
+async function removePerson(person: { id: string; name: string }) {
+  if (
+    !window.confirm(
+      `Remove ${person.name}? They'll be signed out and can't sign in again.`,
+    )
+  ) {
+    return;
+  }
+  saveError.value = "";
+  savingIds.value.add(person.id);
+  try {
+    await $fetch(`/api/staff/${person.id}`, { method: "DELETE" });
+  } catch {
+    saveError.value = `Couldn't confirm that ${person.name} was removed. The list shows who's there now.`;
   } finally {
     await refresh();
     savingIds.value.delete(person.id);

@@ -6,6 +6,7 @@
       <li><NuxtLink to="/help/signing-in">Signing in and out</NuxtLink></li>
       <li><NuxtLink to="/help/adding-staff">Adding someone</NuxtLink></li>
       <li><NuxtLink to="/help/managing-staff">Choosing what staff can do</NuxtLink></li>
+      <li><NuxtLink to="/help/removing-staff">Removing someone</NuxtLink></li>
     </ul>
     <NuxtLink to="/">Back to home</NuxtLink>
   </main>

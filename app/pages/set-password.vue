@@ -31,6 +31,7 @@
         {{ saving ? "Saving…" : "Save password" }}
       </button>
     </form>
+    <NuxtLink v-if="!done" to="/forgot-password">Get a new link</NuxtLink>
   </main>
 </template>
 
@@ -70,7 +71,7 @@ async function setPassword() {
     done.value = true;
   } else if (result?.error?.code === "INVALID_TOKEN") {
     errorMessage.value =
-      "This link is too old or was already used. Ask a store owner for help.";
+      "This link is too old or was already used. Get a new one below.";
   } else {
     errorMessage.value = "Something went wrong. Try again in a minute.";
   }

@@ -11,11 +11,10 @@ import { user, verification } from "../../database/auth-schema";
  * token: The secret part of the link. 32 random letters and numbers, so it can't be guessed. It goes after a #,
  *   which browsers never send to a server, so it can't end up in Netlify's logs.
  * sendEmail: Runs before anything is saved, so if the email fails, nobody is added and the owner can just try again.
- * statusCode: The only part of a failed email that's logged, so the address and the Resend key stay out of the logs.
  * batch: Saves the person and their link together. If either fails, neither is saved.
  * identifier: The name Better Auth looks for when a password gets picked. It checks the expiry and deletes the row once used.
  * 400, 409, 502: 400 means the name, email or the owner's store is missing. 409 means the email already has an account.
- *   502 means the email couldn't be sent.
+ *   502 comes from sendEmail and means the email couldn't be sent.
  */
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -42,26 +41,17 @@ export default defineEventHandler(async (event) => {
 
   const token = generateId(32);
   const link = `${useRuntimeConfig().appUrl}/set-password#${token}`;
-  try {
-    await sendEmail(
-      email,
-      "You've been added to Inventory Nook",
-      `Hi ${name},
+  await sendEmail(
+    email,
+    "You've been added to Inventory Nook",
+    `Hi ${name},
 
 ${owner.name} added you to Inventory Nook. Pick a password to get started:
 
 ${link}
 
 The link works once, within ${settings.linkDays} days.`,
-    );
-  } catch (error) {
-    const { statusCode } = error as { statusCode?: number };
-    console.error("Invite email failed:", statusCode ?? "no answer");
-    throw createError({
-      statusCode: 502,
-      statusMessage: "The email couldn't be sent",
-    });
-  }
+  );
 
   const userId = generateId();
   await database.batch([

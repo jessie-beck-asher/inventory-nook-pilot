@@ -25,7 +25,7 @@
         {{ signingIn ? "Signing in…" : "Sign in" }}
       </button>
     </form>
-    <p>Can't sign in? Ask a store owner for help.</p>
+    <NuxtLink to="/forgot-password">Forgot password?</NuxtLink>
   </main>
 </template>
 
