@@ -12,4 +12,7 @@ import type { ApiRule } from './access'
 export const settings = {
   // Who can use each group of server routes. A route that isn't listed is owner-only. Empty until the first routes arrive.
   apiRules: [] as ApiRule[],
+
+  // How many days a pick-a-password link works. Long enough that a text can sit unread for a bit.
+  linkDays: 3,
 } as const

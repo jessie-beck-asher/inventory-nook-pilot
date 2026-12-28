@@ -7,6 +7,7 @@
  *   that cookie comes back to the server, so it's added to the page's response; otherwise the browser's copy runs out.
  *   In the browser, the browser saves the fresh cookie by itself.
  * useState("user"): Saves who's signed in, so pages can hide links that person can't use.
+ * /set-password: Opens for anyone, signed in or not, because new people can't sign in yet. It needs a working link to do anything.
  * redirect: The page you were headed to, so sign-in can take you back there.
  */
 export default defineNuxtRouteMiddleware(async (to) => {
@@ -23,7 +24,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   useState("user").value = session?.user ?? null;
   const onSignIn = to.path === "/sign-in";
 
-  if (!session && !onSignIn) {
+  if (!session && !onSignIn && to.path !== "/set-password") {
     return navigateTo({ path: "/sign-in", query: { redirect: to.fullPath } });
   }
   if (session && onSignIn) {

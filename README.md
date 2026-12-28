@@ -48,7 +48,7 @@ Once a migration has run anywhere, leave its file alone and make a new one for t
 
 ## Accounts
 
-There's no sign-up page. To add someone who can sign in:
+There's no sign-up page. Owners add staff from the Staff page, which gives them a one-time link to send. To add someone without an owner, such as the first one:
 
 ```bash
 pnpm user:create            # local
@@ -88,7 +88,7 @@ To check the app sees it too, sign in and open `/api/test`. That route doesn't e
 
 ### Who can do what
 
-Every page, including Help, needs sign-in. So does every server route under `/api/`, except `/api/auth/`, which handles signing in.
+Every page, including Help, needs sign-in, except the page where new people pick a password. So does every server route under `/api/`, except `/api/auth/`, which handles signing in.
 
 Owners can do everything. What staff can do on each server route is set in `shared/settings.ts`, and a route that isn't listed there is owner-only.
 

@@ -27,6 +27,7 @@
           </label>
         </li>
       </ul>
+      <AddStaff @added="refresh()" />
     </template>
     <NuxtLink to="/">Back to home</NuxtLink>
   </main>
