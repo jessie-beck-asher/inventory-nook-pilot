@@ -2,6 +2,7 @@
   <main>
     <h1>Inventory Nook</h1>
     <NuxtLink v-if="user?.role === 'owner'" to="/staff">Staff</NuxtLink>
+    <NuxtLink v-if="user?.role === 'owner'" to="/square">Square</NuxtLink>
     <NuxtLink to="/help">Help</NuxtLink>
     <button type="button" @click="signOut">Sign out</button>
     <p v-if="signOutError" role="alert">{{ signOutError }}</p>

@@ -16,6 +16,20 @@ export const settings = {
   // How many days a pick-a-password link works. Long enough that an email can sit unread for a bit.
   linkDays: 3,
 
+  // What the app asks for when a store connects to Square. Changing it means every store has to connect again.
+  squarePermissions: [
+    'ITEMS_READ',
+    'ITEMS_WRITE',
+    'INVENTORY_READ',
+    'ORDERS_READ',
+    'CUSTOMERS_READ',
+    'PAYMENTS_READ',
+    'PAYMENTS_WRITE',
+    'GIFTCARDS_READ',
+    'GIFTCARDS_WRITE',
+    'MERCHANT_PROFILE_READ',
+  ],
+
   // Who the app's emails come from. The part after @ has to be the domain set up in Resend.
   emailFrom: 'Inventory Nook <hello@mail.inventorynook.com>',
 } as const
