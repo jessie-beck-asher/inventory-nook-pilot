@@ -13,6 +13,9 @@ export const settings = {
   // Who can use each group of server routes. A route that isn't listed is owner-only. Empty until the first routes arrive.
   apiRules: [] as ApiRule[],
 
-  // How many days a pick-a-password link works. Long enough that a text can sit unread for a bit.
+  // How many days a pick-a-password link works. Long enough that an email can sit unread for a bit.
   linkDays: 3,
+
+  // Who the app's emails come from. The part after @ has to be the domain set up in Resend.
+  emailFrom: 'Inventory Nook <hello@mail.inventorynook.com>',
 } as const

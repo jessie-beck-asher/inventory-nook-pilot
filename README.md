@@ -48,7 +48,7 @@ Once a migration has run anywhere, leave its file alone and make a new one for t
 
 ## Accounts
 
-There's no sign-up page. Owners add staff from the Staff page, which gives them a one-time link to send. To add someone without an owner, such as the first one:
+There's no sign-up page. Owners add staff from the Staff page, which emails each new person a one-time link to pick a password. To add someone without an owner, such as the first one:
 
 ```bash
 pnpm user:create            # local

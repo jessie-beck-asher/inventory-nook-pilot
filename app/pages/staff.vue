@@ -27,8 +27,8 @@
           </label>
         </li>
       </ul>
-      <AddStaff @added="refresh()" />
     </template>
+    <AddStaff v-if="error?.statusCode !== 403" @added="refresh()" />
     <NuxtLink to="/">Back to home</NuxtLink>
   </main>
 </template>
@@ -38,6 +38,7 @@ useHead({ title: "Staff" });
 
 /**
  * Everyone in the store. The server only answers owners, so its 403 is what shows the no-access message.
+ * AddStaff stays on the page if reloading the list fails, so the message about the person just added isn't lost.
  * deep: Lets the page notice when one person's toggle changes, not only when the whole list does.
  */
 const {

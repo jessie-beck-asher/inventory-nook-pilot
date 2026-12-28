@@ -21,5 +21,8 @@ export default defineNuxtConfig({
 
     // Signs sign-in cookies so they can't be faked, from NUXT_AUTH_SECRET. Secret.
     authSecret: '',
+
+    // Lets the app send email through Resend, from NUXT_RESEND_API_KEY. Secret.
+    resendApiKey: '',
   },
 })

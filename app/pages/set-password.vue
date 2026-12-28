@@ -70,7 +70,7 @@ async function setPassword() {
     done.value = true;
   } else if (result?.error?.code === "INVALID_TOKEN") {
     errorMessage.value =
-      "This link is too old or was already used. Ask a store owner for a new one.";
+      "This link is too old or was already used. Ask a store owner for help.";
   } else {
     errorMessage.value = "Something went wrong. Try again in a minute.";
   }
