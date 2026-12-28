@@ -1,7 +1,7 @@
 <template>
   <main>
     <h1>Connecting Square</h1>
-    <p>This one is for store owners. It only needs doing once.</p>
+    <p>This one is for store owners. You'll usually only do it once.</p>
     <ol>
       <li>On the home page, press <strong>Square</strong>.</li>
       <li>Press <strong>Connect your Square account</strong>.</li>
@@ -13,7 +13,8 @@
       <li><strong>"The request was denied":</strong> Deny was pressed in Square. Start again and press Allow.</li>
       <li><strong>"That took too long":</strong> press <strong>Connect your Square account</strong> to start again.</li>
       <li><strong>"That's a different Square account":</strong> sign out of Square, then connect with the account your store uses.</li>
-      <li><strong>"Couldn't reach your store in Square":</strong> wait a minute and reload the page. If it keeps happening, press <strong>Connect again</strong>.</li>
+      <li><strong>"Couldn't reach your store in Square":</strong> Square is slow or down. Wait a minute, then reload the page.</li>
+      <li><strong>"Square needs to be connected again":</strong> Square stopped letting Inventory Nook in. Press <strong>Connect your Square account</strong>, using the same account as before. Nothing in your store is lost.</li>
     </ul>
     <NuxtLink to="/help">Back to Help</NuxtLink>
   </main>
