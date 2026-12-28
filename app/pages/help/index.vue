@@ -4,6 +4,7 @@
     <ul>
       <li><NuxtLink to="/help/getting-help">Getting help</NuxtLink></li>
       <li><NuxtLink to="/help/signing-in">Signing in and out</NuxtLink></li>
+      <li><NuxtLink to="/help/managing-staff">Choosing what staff can do</NuxtLink></li>
     </ul>
     <NuxtLink to="/">Back to home</NuxtLink>
   </main>

@@ -6,18 +6,21 @@
  * set-cookie: Once a session is a day old, the check renews it and sends a fresh cookie. On the first page load
  *   that cookie comes back to the server, so it's added to the page's response; otherwise the browser's copy runs out.
  *   In the browser, the browser saves the fresh cookie by itself.
+ * useState("user"): Saves who's signed in, so pages can hide links that person can't use.
  * redirect: The page you were headed to, so sign-in can take you back there.
  */
 export default defineNuxtRouteMiddleware(async (to) => {
-  const response = await $fetch.raw("/api/auth/get-session", {
-    headers: useRequestHeaders(["cookie"]),
-  });
+  const response = await $fetch.raw<{ user: { role: string } } | null>(
+    "/api/auth/get-session",
+    { headers: useRequestHeaders(["cookie"]) },
+  );
   const freshCookies = response.headers.getSetCookie();
   if (import.meta.server && freshCookies.length > 0) {
     useResponseHeader("set-cookie").value = freshCookies;
   }
 
   const session = response._data;
+  useState("user").value = session?.user ?? null;
   const onSignIn = to.path === "/sign-in";
 
   if (!session && !onSignIn) {
