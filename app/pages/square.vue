@@ -4,16 +4,21 @@
     <p v-if="error?.statusCode === 403">
       You don't have access to this. Ask a store owner.
     </p>
-    <template v-else-if="error">
-      <p role="alert">
-        Couldn't reach your store in Square. Reload the page in a minute, or
-        connect again.
-      </p>
-      <NuxtLink to="/api/square/connect" external>Connect again</NuxtLink>
-    </template>
     <template v-else>
       <p v-if="message" role="alert">{{ message }}</p>
-      <template v-if="connection?.connected">
+      <template v-if="error?.statusCode === 409">
+        <p role="alert">
+          Square needs to be connected again. Until then, Inventory Nook can't
+          see your store.
+        </p>
+        <NuxtLink to="/api/square/connect" external>
+          Connect your Square account
+        </NuxtLink>
+      </template>
+      <p v-else-if="error" role="alert">
+        Couldn't reach your store in Square. Try again in a minute.
+      </p>
+      <template v-else-if="connection?.connected">
         <p>Connected to {{ connection.name || "Square" }}.</p>
         <NuxtLink to="/api/square/connect" external>Connect again</NuxtLink>
       </template>
