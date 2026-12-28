@@ -20,7 +20,7 @@
               v-model="person.canEditItems"
               type="checkbox"
               :aria-describedby="`name-${person.id}`"
-              :disabled="savingId === person.id"
+              :disabled="savingIds.has(person.id)"
               @change="saveToggle(person)"
             >
             Can edit books and items
@@ -39,15 +39,21 @@ useHead({ title: "Staff" });
  * Everyone in the store. The server only answers owners, so its 403 is what shows the no-access message.
  * deep: Lets the page notice when one person's toggle changes, not only when the whole list does.
  */
-const { data: people, error } = await useFetch("/api/staff", { deep: true });
+const {
+  data: people,
+  error,
+  refresh,
+} = await useFetch("/api/staff", { deep: true });
 
 const saveError = ref("");
-const savingId = ref("");
+const savingIds = ref(new Set<string>());
 
 /**
- * Saves a toggle as soon as it's clicked. If saving fails, it flips back, so the page never shows something unsaved.
+ * Saves a toggle as soon as it's clicked, then reloads the list, so the page always shows what's really saved.
+ * catch: The change may still have saved, for example if the internet dropped before the answer came back.
  * person: The staff member, with canEditItems already set to the new value by the checkbox.
- * savingId: Whose toggle is being saved. It can't be clicked again until that's finished.
+ * savingIds: Whose toggles are being saved. Each can't be clicked again until its own save is finished.
+ * refresh: Reloads the list. If that fails too, the page says it couldn't load instead of showing a guess.
  */
 async function saveToggle(person: {
   id: string;
@@ -55,17 +61,17 @@ async function saveToggle(person: {
   canEditItems: boolean;
 }) {
   saveError.value = "";
-  savingId.value = person.id;
+  savingIds.value.add(person.id);
   try {
     await $fetch(`/api/staff/${person.id}`, {
       method: "PATCH",
       body: { canEditItems: person.canEditItems },
     });
   } catch {
-    person.canEditItems = !person.canEditItems;
-    saveError.value = `Couldn't save the change for ${person.name}. Try again in a minute.`;
+    saveError.value = `Couldn't confirm the change for ${person.name}. The list shows what's saved now.`;
   } finally {
-    savingId.value = "";
+    await refresh();
+    savingIds.value.delete(person.id);
   }
 }
 </script>
