@@ -11,7 +11,7 @@
     <ul>
       <li><strong>"That email and password don't match":</strong> check for typos, then try again.</li>
       <li><strong>"Too many tries":</strong> wait a moment before trying again. This stops strangers from guessing passwords.</li>
-      <li><strong>Forgot your password:</strong> ask a store owner for help.</li>
+      <li><strong>Forgot your password:</strong> press <strong>Forgot password?</strong> on the sign-in page, enter your email, and we'll send you a link to pick a new one. Picking a new password signs you out everywhere else.</li>
     </ul>
     <NuxtLink to="/help">Back to Help</NuxtLink>
   </main>

@@ -59,11 +59,7 @@ It asks for a name, email and password, and tells you which database it's adding
 
 New people start as staff with no store.
 
-**Forgot a password on local or staging?** In that project's SQL Editor in Neon, delete the person, then run the command again. Their sign-ins are deleted with them, and they come back as staff with no store, so an owner needs the update below again.
-
-```sql
-delete from "user" where email = 'person@example.com';
-```
+Anyone who forgets their password can get a new link from **Forgot password?** on the sign-in page.
 
 ### The first owner
 
@@ -88,7 +84,7 @@ To check the app sees it too, sign in and open `/api/test`. That route doesn't e
 
 ### Who can do what
 
-Every page, including Help, needs sign-in, except the page where new people pick a password. So does every server route under `/api/`, except `/api/auth/`, which handles signing in.
+Every page, including Help, needs sign-in, except the pages for picking a password and asking for a new link. So does every server route under `/api/`, except `/api/auth/`, which handles signing in.
 
 Owners can do everything. What staff can do on each server route is set in `shared/settings.ts`, and a route that isn't listed there is owner-only.
 
