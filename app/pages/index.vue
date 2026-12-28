@@ -1,6 +1,7 @@
 <template>
   <main>
     <h1>Inventory Nook</h1>
+    <NuxtLink v-if="user?.role === 'owner'" to="/staff">Staff</NuxtLink>
     <NuxtLink to="/help">Help</NuxtLink>
     <button type="button" @click="signOut">Sign out</button>
     <p v-if="signOutError" role="alert">{{ signOutError }}</p>
@@ -9,6 +10,11 @@
 
 <script setup lang="ts">
 useHead({ title: 'Inventory Nook' })
+
+/**
+ * Who's signed in, saved by app/middleware/auth.global.ts. Only used to hide links; the server does the real check.
+ */
+const user = useState<{ role: string } | null>('user')
 
 const signOutError = ref('')
 
