@@ -4,13 +4,17 @@
     <p v-if="error?.statusCode === 403">
       You don't have access to this. Ask a store owner.
     </p>
-    <p v-else-if="error" role="alert">
-      Couldn't check the connection. Try again in a minute.
-    </p>
+    <template v-else-if="error">
+      <p role="alert">
+        Couldn't reach your store in Square. Reload the page in a minute, or
+        connect again.
+      </p>
+      <NuxtLink to="/api/square/connect" external>Connect again</NuxtLink>
+    </template>
     <template v-else>
       <p v-if="message" role="alert">{{ message }}</p>
       <template v-if="connection?.connected">
-        <p>Connected to Square.</p>
+        <p>Connected to {{ connection.name || "Square" }}.</p>
         <NuxtLink to="/api/square/connect" external>Connect again</NuxtLink>
       </template>
       <template v-else>
