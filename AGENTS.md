@@ -33,7 +33,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Comments go in one JSDoc-style block above the code, never inside it. Give each setting, column or parameter its own line, `name: what it does`. Only skip the obvious ones, like `name`.
 - The exception is `nuxt.config.ts`: it's a long, growing list, so each setting gets a one-line comment right above it.
 - Vue files go `<template>`, then `<script>`, then `<style>`. Lint enforces it.
-- Every Square call goes through one small set of functions, and gets its token from one "get the Square token for this store" function.
+- Every Square call uses `callSquare` in `server/utils/square.ts`. It gets the store's token, renews it when needed, and logs only Square's error codes. Never call Square another way.
 - Cleanup rules (title format, categories, variations, problem checks) are plain functions with no framework code, and have unit tests.
 - Nothing named after a store in the code. Store-specific rules live in the settings file. Categories are read from Square, never hardcoded.
 
