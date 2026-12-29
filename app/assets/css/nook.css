@@ -1,0 +1,556 @@
+/**
+ * The parts every page is built from. All values come from tokens.css.
+ * Only the parts today's pages use are here. The rest of the design comes with the pages that need it.
+ */
+
+/**
+ * Basics for the whole app.
+ * :focus-visible: The ring around whatever the keyboard is on. It doesn't show for mouse clicks.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 var(--text-body) / 1.4 var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/**
+ * Text.
+ * nook-title-page: The page's title, once per page, in the band.
+ * nook-title-section: A heading above part of a page, and a dialog's question.
+ * nook-title-book: The bold line in a row. Made for book titles, also used for people and links.
+ * nook-small: Emails, authors and help text.
+ * nook-link: A link inside text, or a small action.
+ * nook-text: Sentences and steps, kept narrow enough to read. For help pages and short explanations.
+ */
+.nook-title-page {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.nook-title-section {
+  margin: 0;
+  font-size: var(--text-section);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.nook-title-book {
+  display: block;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nook-small {
+  font-size: var(--text-small);
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.nook-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--main);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.nook-link:hover {
+  color: var(--main-deep);
+  text-decoration-thickness: 2px;
+}
+
+.nook-text {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 32rem;
+}
+
+.nook-text :is(p, ol, ul) {
+  margin: 0;
+}
+
+.nook-text :is(ol, ul) {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+}
+
+.nook-text h2 {
+  margin-top: var(--space-3);
+}
+
+/**
+ * The band across the top, in the store's color.
+ * nook-nav: The app's name, the menu, and Sign out on the right.
+ * aria-current: The page someone is on. It shows as a white tab.
+ * nook-top__title: The row with the page's title.
+ */
+.nook-top {
+  background: var(--top);
+  color: var(--on-top);
+  border-bottom: var(--outline) solid var(--edge);
+}
+
+.nook-top :focus-visible {
+  outline-color: var(--on-top);
+}
+
+.nook-top__inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 14px var(--space-5) var(--space-5);
+}
+
+.nook-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
+  margin-bottom: 18px;
+}
+
+.nook-nav__name {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.nook-nav ul {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nook-nav :is(a, button) {
+  display: block;
+  padding: 7px var(--space-3);
+  border: var(--outline) solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nook-nav :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nook-nav a[aria-current="page"] {
+  border-color: var(--edge);
+  background: var(--page);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.nook-nav :is(a, button):focus-visible {
+  outline-offset: -5px;
+}
+
+.nook-nav a[aria-current="page"]:focus-visible {
+  outline-color: var(--focus);
+}
+
+.nook-nav__side {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.nook-top__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+}
+
+/**
+ * The white page below the band.
+ * nook-screen: Everything on the page, with space between the parts. The space at the bottom leaves room for the Undo bar.
+ * nook-section: A heading and what goes with it.
+ * nook-link: On a line of its own, only the words can be pressed, not the whole width.
+ * nook-columns: A wide part with a narrow one beside it. They stack on small screens.
+ */
+.nook-screen {
+  display: grid;
+  gap: 20px;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 20px var(--space-5) 94px;
+}
+
+.nook-screen > .nook-link {
+  justify-self: start;
+}
+
+.nook-section {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.nook-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/**
+ * Buttons.
+ * nook-button--main: The one thing the page is for. Once per page, in the store's second color.
+ * nook-button--delete: Removes something. Only used inside the dialog that asks first.
+ * nook-button-row: Buttons side by side.
+ */
+.nook-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  padding: 0 18px;
+  border: var(--outline) solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--ink);
+  font: 700 var(--text-body) / 1.2 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nook-button:hover {
+  background: var(--butter);
+}
+
+.nook-button--main {
+  background: var(--main);
+  color: var(--page);
+}
+
+.nook-button--main:hover {
+  background: var(--main-deep);
+}
+
+.nook-button--delete {
+  border-color: var(--problem);
+  color: var(--problem);
+}
+
+.nook-button--delete:hover {
+  background: var(--problem);
+  color: var(--page);
+}
+
+.nook-button:disabled {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.nook-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/**
+ * Forms.
+ * nook-form: Stacks the fields, the message and the button.
+ * nook-field: One label with its box and any help text.
+ * nook-switch: Turns one thing on or off and saves right away.
+ * nook-line: Words on the left, a switch on the right. Pressing the words works too.
+ */
+.nook-form {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 28rem;
+}
+
+.nook-form > :not(.nook-button) {
+  width: 100%;
+}
+
+.nook-field {
+  display: grid;
+  gap: 6px;
+}
+
+.nook-field__label {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.nook-field__help {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.nook-input {
+  width: 100%;
+  min-height: var(--control);
+  padding: 8px 12px;
+  border: var(--outline) solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--ink);
+  font: 400 var(--text-body) / 1.4 var(--font-sans);
+}
+
+.nook-switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  border: var(--outline) solid var(--edge);
+  border-radius: var(--radius-round);
+  background: var(--page);
+  cursor: pointer;
+}
+
+.nook-switch::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform var(--speed);
+}
+
+.nook-switch:checked {
+  background: var(--mint);
+}
+
+.nook-switch:checked::before {
+  transform: translateX(21px);
+}
+
+.nook-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control);
+  cursor: pointer;
+}
+
+/**
+ * A list of rows with a thin line between them.
+ * a: When the whole row is a link.
+ */
+.nook-queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--outline) solid var(--edge);
+}
+
+.nook-queue li {
+  border-bottom: 1px solid var(--line);
+}
+
+.nook-queue a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control);
+  padding: var(--space-2) 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nook-queue a:hover {
+  background: var(--panel);
+}
+
+.nook-queue a:focus-visible {
+  outline-offset: -3px;
+}
+
+.nook-queue .nook-small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+/**
+ * nook-empty: What a page says when there's nothing on it yet, and the one thing to do about it.
+ */
+.nook-empty {
+  max-width: 28rem;
+  padding: var(--space-5) 0 var(--space-6);
+}
+
+.nook-empty p {
+  margin: 6px 0 var(--space-4);
+}
+
+/**
+ * Messages.
+ * nook-notice: Stays until it no longer applies. --attention is for soon, --problem is for something broken.
+ * nook-undo: Says what just changed and offers to take it back. Sits at the bottom of the window.
+ * nook-dialog: Asks before removing something. ::backdrop is the dimmed page behind it.
+ */
+.nook-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--outline) solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.nook-notice .nook-link {
+  color: inherit;
+  font-weight: 700;
+}
+
+.nook-notice--attention {
+  background: var(--butter);
+}
+
+.nook-notice--problem {
+  border-color: var(--problem);
+  background: var(--problem-tint);
+}
+
+.nook-undo {
+  position: fixed;
+  left: var(--space-5);
+  bottom: var(--space-5);
+  z-index: var(--layer-undo);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: calc(100% - 2 * var(--space-5));
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--page);
+}
+
+.nook-undo button {
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 var(--text-body) var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.nook-undo button:focus-visible {
+  outline-color: var(--page);
+  outline-offset: -5px;
+}
+
+.nook-dialog {
+  width: min(var(--dialog-width), calc(100vw - 32px));
+  max-width: 100%;
+  padding: var(--space-5);
+  border: var(--outline) solid var(--edge);
+  border-radius: var(--radius-large);
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--shadow-panel);
+}
+
+.nook-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.nook-dialog p {
+  margin: 10px 0 var(--space-5);
+}
+
+/**
+ * Smaller screens.
+ * 56rem: Tablets. Columns stack.
+ * 47rem: The menu gets its own row and slides sideways if it doesn't fit.
+ * 38rem: Phones. Smaller page titles and side padding.
+ */
+@media (max-width: 56rem) {
+  .nook-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 47rem) {
+  .nook-nav ul {
+    order: 3;
+    width: 100%;
+    margin-left: -12px;
+  }
+}
+
+@media (max-width: 38rem) {
+  :root {
+    --text-page: 1.625rem;
+  }
+
+  .nook-top__inner,
+  .nook-screen {
+    padding-inline: var(--space-4);
+  }
+
+  .nook-undo {
+    left: var(--space-4);
+    max-width: calc(100% - 2 * var(--space-4));
+  }
+}
+
+/**
+ * Turns off movement for people who asked their device for less of it.
+ */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

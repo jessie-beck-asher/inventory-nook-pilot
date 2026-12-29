@@ -1,38 +1,61 @@
 <template>
-  <main>
-    <h1>Pick a password</h1>
-    <div v-if="done" role="status">
+  <NookScreen title="Pick a password" signed-out>
+    <div v-if="done" class="nook-text" role="status">
       <p>Your password is set.</p>
-      <NuxtLink to="/sign-in">Sign in</NuxtLink>
+      <div class="nook-button-row">
+        <NuxtLink class="nook-button nook-button--main" to="/sign-in">
+          Sign in
+        </NuxtLink>
+      </div>
     </div>
-    <form v-else @submit.prevent="setPassword">
-      <label>
-        Password (at least 8 characters)
+    <form v-else class="nook-form" @submit.prevent="setPassword">
+      <div class="nook-field">
+        <label class="nook-field__label" for="password">Password</label>
         <input
+          id="password"
           v-model="password"
+          class="nook-input"
           type="password"
           autocomplete="new-password"
+          aria-describedby="password-help"
           minlength="8"
           maxlength="128"
           required
         >
-      </label>
-      <label>
-        Password again
+        <p id="password-help" class="nook-field__help">At least 8 characters.</p>
+      </div>
+      <div class="nook-field">
+        <label class="nook-field__label" for="password-again">
+          Password again
+        </label>
         <input
+          id="password-again"
           v-model="passwordAgain"
+          class="nook-input"
           type="password"
           autocomplete="new-password"
           required
         >
-      </label>
-      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
-      <button type="submit" :disabled="saving">
+      </div>
+      <p
+        v-if="errorMessage"
+        class="nook-notice nook-notice--problem"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </p>
+      <button
+        class="nook-button nook-button--main"
+        type="submit"
+        :disabled="saving"
+      >
         {{ saving ? "Saving…" : "Save password" }}
       </button>
     </form>
-    <NuxtLink v-if="!done" to="/forgot-password">Get a new link</NuxtLink>
-  </main>
+    <NuxtLink v-if="!done" class="nook-link" to="/forgot-password">
+      Get a new link
+    </NuxtLink>
+  </NookScreen>
 </template>
 
 <script setup lang="ts">
@@ -78,10 +101,3 @@ async function setPassword() {
   saving.value = false;
 }
 </script>
-
-<style scoped>
-label {
-  display: block;
-  margin-bottom: 0.75rem;
-}
-</style>

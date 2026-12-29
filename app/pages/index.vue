@@ -1,71 +1,133 @@
 <template>
-  <main>
-    <h1>Inventory Nook</h1>
-    <p v-if="runsOutOn" role="alert">
-      <template v-if="hasRunOut">
-        Inventory Nook lost its connection to Square. Connect again
-      </template>
-      <template v-else>
-        Inventory Nook is losing its connection to Square. Connect again before
-        {{ runsOutOn }}
-      </template>
-      on the <NuxtLink to="/square">Square page</NuxtLink>.
+  <NookScreen :title="title">
+    <p v-if="message" class="nook-notice nook-notice--problem" role="alert">
+      {{ message }}
     </p>
-    <NuxtLink v-if="user?.role === 'owner'" to="/staff">Staff</NuxtLink>
-    <NuxtLink v-if="user?.role === 'owner'" to="/square">Square</NuxtLink>
-    <NuxtLink to="/help">Help</NuxtLink>
-    <button type="button" @click="signOut">Sign out</button>
-    <p v-if="signOutError" role="alert">{{ signOutError }}</p>
-  </main>
+
+    <p
+      v-if="connectionError"
+      class="nook-notice nook-notice--problem"
+      role="alert"
+    >
+      Something went wrong. Reload the page to try again.
+    </p>
+
+    <div v-else-if="neverConnected || lostConnection" class="nook-empty">
+      <p v-if="lostConnection">
+        Square stopped letting Inventory Nook in, so we can't see your store.
+        Connect with the same account as before. Nothing is lost.
+      </p>
+      <p v-else>
+        Inventory Nook needs your permission to see your store in Square. You'll
+        go to Square to allow it, then come back here.
+      </p>
+      <NuxtLink
+        class="nook-button nook-button--main"
+        to="/api/square/connect"
+        external
+      >
+        Connect your Square account
+      </NuxtLink>
+    </div>
+
+    <template v-else>
+      <p
+        v-if="checkError"
+        class="nook-notice nook-notice--problem"
+        role="alert"
+      >
+        Couldn't reach your store in Square. Try again in a minute.
+      </p>
+      <p
+        v-else-if="runsOutOn"
+        class="nook-notice nook-notice--attention"
+        role="alert"
+      >
+        <span>
+          Inventory Nook is losing its connection to Square. Connect again
+          before {{ runsOutOn }}.
+        </span>
+        <NuxtLink class="nook-link" to="/api/square/connect" external>
+          Connect again
+        </NuxtLink>
+      </p>
+      <p v-else-if="justConnected && check" class="nook-notice" role="status">
+        Connected to {{ check.name || "Square" }}.
+      </p>
+      <div class="nook-empty">
+        <h2 class="nook-title-section">Your books will show up here</h2>
+        <p>We're still building this part.</p>
+      </div>
+    </template>
+  </NookScreen>
 </template>
 
 <script setup lang="ts">
-useHead({ title: 'Inventory Nook' })
+useHead({ title: "Inventory Nook" });
 
 /**
- * Who's signed in, saved by app/middleware/auth.global.ts. Only used to hide links; the server does the real check.
+ * Who's signed in, saved by app/middleware/auth.global.ts. Only used to decide what to ask for; the server does the real check.
  */
-const user = useState<{ role: string } | null>('user')
+const user = useState<{ role: string } | null>("user");
 
 /**
- * Warns owners when the Square connection is about to run out. Only owners ask, because the server turns staff away.
- * lazy, server: Checked in the browser after the page shows, so a slow answer from Square can't hold up the page.
- * runsOutOn: The date, such as "January 20". Empty when there's nothing to warn about, or if checking didn't work.
- * hasRunOut: The date has already passed.
- * timeZone: Fixed, so the server and the browser always write the same date.
+ * What to say after a trip to Square. The words come from server/api/square/callback.get.ts.
+ * justConnected: It worked, so the page says which store it's connected to, this once.
  */
-const { data: expiry } = useFetch('/api/square/expiry', {
-  immediate: user.value?.role === 'owner',
+const messages: Record<string, string> = {
+  denied: "Square wasn't connected, because the request was denied.",
+  expired: "That took too long or was already used. Try connecting again.",
+  different:
+    "That's a different Square account from the one this store uses. Nothing was changed.",
+  failed: "Something went wrong with Square. Try connecting again in a minute.",
+};
+const result = String(useRoute().query.result);
+const message = messages[result];
+const justConnected = result === "connected";
+
+/**
+ * Whether the store has ever been connected. Quick, because it only looks in our database, so the page can wait for it.
+ * Only owners ask, because the server turns staff away.
+ */
+const { data: connection, error: connectionError } = await useFetch(
+  "/api/square/connection",
+  { immediate: user.value?.role === "owner" },
+);
+
+/**
+ * Whether the connection still works. Asks Square, so it runs in the browser after the page shows. That way a slow answer
+ * can't hold up the page.
+ */
+const { data: check, error: checkError } = useFetch("/api/square/check", {
+  immediate: connection.value?.connected === true,
   lazy: true,
   server: false,
-})
-const runsOutOn = computed(() =>
-  expiry.value?.runsOutAt
-    ? new Date(expiry.value.runsOutAt).toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        timeZone: 'UTC',
-      })
-    : '',
-)
-
-const hasRunOut = computed(
-  () => new Date(expiry.value?.runsOutAt ?? Infinity).getTime() < Date.now(),
-)
-
-const signOutError = ref('')
+});
 
 /**
- * Signs out, then goes to the sign-in page. If it didn't work, says so and stays here.
- * catch: A request that never got an answer, for example when the internet drops, counts as not working.
+ * neverConnected: Connecting is the first and only thing to do.
+ * lostConnection: Square won't let the app in anymore (409), so an owner has to connect again.
  */
-async function signOut() {
-  signOutError.value = ''
-  const result = await authClient.signOut().catch(() => null)
-  if (result && !result.error) {
-    await navigateTo('/sign-in')
-    return
-  }
-  signOutError.value = "Couldn't sign out. Try again in a minute."
-}
+const neverConnected = computed(() => connection.value?.connected === false);
+const lostConnection = computed(() => checkError.value?.statusCode === 409);
+
+const title = computed(() => {
+  if (neverConnected.value) return "Let's connect to Square";
+  if (lostConnection.value) return "Let's connect to Square again";
+  return "Home";
+});
+
+/**
+ * The date the connection runs out, such as "January 20". Empty when there's nothing to warn about.
+ * timeZone: Fixed, so everyone sees the same date.
+ */
+const runsOutOn = computed(() =>
+  check.value?.runsOutAt
+    ? new Date(check.value.runsOutAt).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC",
+      })
+    : "",
+);
 </script>
