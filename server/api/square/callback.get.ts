@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import { squareConnection } from "../../database/schema";
 
 /**
- * Where Square sends the owner after they press Allow or Deny. Saves the connection, then shows the Square page.
+ * Where Square sends the owner after they press Allow or Deny. Saves the connection, then shows the home page.
  * Owner-only, because it has no rule in shared/settings.ts.
- * result: Tells the Square page which message to show. Each word matches one in app/pages/square.vue.
+ * result: Tells the home page which message to show. Each word matches one in app/pages/index.vue.
  * state: Has to match the one saved in connect.get.ts, for the same person. It only works once.
  * code: What Square sends when the owner allows it. It's traded for the tokens, works once and lasts 5 minutes.
  * name: The only part of a failure that's logged, so the secret and the tokens stay out of the logs.
@@ -14,7 +14,7 @@ import { squareConnection } from "../../database/schema";
  */
 export default defineEventHandler(async (event) => {
   const finish = (result: string) =>
-    sendRedirect(event, `/square?result=${result}`);
+    sendRedirect(event, `/?result=${result}`);
 
   const query = getQuery(event);
   const savedState = getCookie(event, "square_state");

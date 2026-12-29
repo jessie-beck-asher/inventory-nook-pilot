@@ -1,21 +1,46 @@
 <template>
-  <section>
-    <h2>Add someone</h2>
-    <form @submit.prevent="addPerson">
-      <label>
-        Name
-        <input v-model="name" autocomplete="off" required>
-      </label>
-      <label>
-        Email
-        <input v-model="email" type="email" autocomplete="off" required>
-      </label>
-      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
-      <button type="submit" :disabled="adding">
+  <section class="nook-section">
+    <h2 class="nook-title-section">Add someone</h2>
+    <form class="nook-form" @submit.prevent="addPerson">
+      <div class="nook-field">
+        <label class="nook-field__label" for="new-name">Name</label>
+        <input
+          id="new-name"
+          v-model="name"
+          class="nook-input"
+          autocomplete="off"
+          required
+        >
+      </div>
+      <div class="nook-field">
+        <label class="nook-field__label" for="new-email">Email</label>
+        <input
+          id="new-email"
+          v-model="email"
+          class="nook-input"
+          type="email"
+          autocomplete="off"
+          required
+        >
+      </div>
+      <p
+        v-if="errorMessage"
+        class="nook-notice nook-notice--problem"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </p>
+      <button
+        class="nook-button nook-button--main"
+        type="submit"
+        :disabled="adding"
+      >
         {{ adding ? "Adding…" : "Add and email them" }}
       </button>
     </form>
-    <p role="status">{{ sentMessage }}</p>
+    <div role="status">
+      <p v-if="sentMessage" class="nook-notice">{{ sentMessage }}</p>
+    </div>
   </section>
 </template>
 
@@ -69,10 +94,3 @@ async function addPerson() {
   }
 }
 </script>
-
-<style scoped>
-label {
-  display: block;
-  margin-bottom: 0.75rem;
-}
-</style>

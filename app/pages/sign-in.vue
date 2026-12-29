@@ -1,32 +1,45 @@
 <template>
-  <main>
-    <h1>Sign in</h1>
-    <form @submit.prevent="signIn">
-      <label>
-        Email
+  <NookScreen title="Sign in" signed-out>
+    <form class="nook-form" @submit.prevent="signIn">
+      <div class="nook-field">
+        <label class="nook-field__label" for="email">Email</label>
         <input
+          id="email"
           v-model="email"
+          class="nook-input"
           type="email"
           autocomplete="username"
           required
         >
-      </label>
-      <label>
-        Password
+      </div>
+      <div class="nook-field">
+        <label class="nook-field__label" for="password">Password</label>
         <input
+          id="password"
           v-model="password"
+          class="nook-input"
           type="password"
           autocomplete="current-password"
           required
         >
-      </label>
-      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
-      <button type="submit" :disabled="signingIn">
+      </div>
+      <p
+        v-if="errorMessage"
+        class="nook-notice nook-notice--problem"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </p>
+      <button
+        class="nook-button nook-button--main"
+        type="submit"
+        :disabled="signingIn"
+      >
         {{ signingIn ? "Signing in…" : "Sign in" }}
       </button>
     </form>
-    <NuxtLink to="/forgot-password">Forgot password?</NuxtLink>
-  </main>
+    <NuxtLink class="nook-link" to="/forgot-password">Forgot password?</NuxtLink>
+  </NookScreen>
 </template>
 
 <script setup lang="ts">
@@ -78,10 +91,3 @@ async function signIn() {
   await navigateTo(isOnThisSite ? redirect : "/");
 }
 </script>
-
-<style scoped>
-label {
-  display: block;
-  margin-bottom: 0.75rem;
-}
-</style>

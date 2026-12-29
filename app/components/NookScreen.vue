@@ -1,0 +1,91 @@
+<template>
+  <div>
+    <header class="nook-top">
+      <div class="nook-top__inner">
+        <div v-if="signedOut" class="nook-nav">
+          <p class="nook-nav__name">Inventory Nook</p>
+        </div>
+        <nav v-else class="nook-nav" aria-label="Main">
+          <p class="nook-nav__name">Inventory Nook</p>
+          <ul>
+            <li v-for="link in links" :key="link.to">
+              <NuxtLink
+                :to="link.to"
+                :aria-current="isOpen(link.to) ? 'page' : undefined"
+              >
+                {{ link.name }}
+              </NuxtLink>
+            </li>
+          </ul>
+          <div class="nook-nav__side">
+            <button type="button" @click="signOut">Sign out</button>
+          </div>
+        </nav>
+        <div class="nook-top__title">
+          <h1 class="nook-title-page">{{ title }}</h1>
+        </div>
+      </div>
+    </header>
+    <main class="nook-screen">
+      <p
+        v-if="signOutError"
+        class="nook-notice nook-notice--problem"
+        role="alert"
+      >
+        {{ signOutError }}
+      </p>
+      <slot />
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+/**
+ * The frame around every page: the band with the menu and title, then the white page below it.
+ * title: The page's title, shown in the band.
+ * signedOut: Leaves out the menu, for the pages people open before they can sign in.
+ */
+defineProps<{ title: string; signedOut?: boolean }>();
+
+/**
+ * Who's signed in, saved by app/middleware/auth.global.ts. Only used to hide links; the server does the real check.
+ */
+const user = useState<{ role: string } | null>("user");
+
+/**
+ * The menu. Staff only shows for owners.
+ */
+const links = computed(() => [
+  { name: "Home", to: "/" },
+  ...(user.value?.role === "owner"
+    ? [{ name: "Staff", to: "/staff" }]
+    : []),
+  { name: "Help", to: "/help" },
+]);
+
+const route = useRoute();
+
+/**
+ * Says if a menu link is the page someone is on. Help stays marked while they read one of the help pages.
+ * to: Where the link goes. Every address starts with /, so home has to match exactly.
+ */
+function isOpen(to: string) {
+  return to === "/" ? route.path === "/" : route.path.startsWith(to);
+}
+
+const signOutError = ref("");
+
+/**
+ * Signs out, then goes to the sign-in page. If it didn't work, says so and stays here.
+ * catch: A request that never got an answer, for example when the internet drops, counts as not working.
+ */
+async function signOut() {
+  signOutError.value = "";
+  const result = await authClient.signOut().catch(() => null);
+  if (result && !result.error) {
+    await navigateTo("/sign-in");
+    return;
+  }
+  signOutError.value = "Couldn't sign out. Try again in a minute.";
+}
+</script>

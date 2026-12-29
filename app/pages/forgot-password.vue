@@ -1,22 +1,40 @@
 <template>
-  <main>
-    <h1>Forgot password</h1>
-    <p v-if="done" role="status">
-      If that email has an account, we sent it a link to pick a new password.
-      If it doesn't come in a few minutes, check your spam folder or try again.
-    </p>
-    <form v-else @submit.prevent="requestLink">
-      <label>
-        Email
-        <input v-model="email" type="email" autocomplete="username" required>
-      </label>
-      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
-      <button type="submit" :disabled="sending">
+  <NookScreen title="Forgot password" signed-out>
+    <div v-if="done" class="nook-text" role="status">
+      <p>
+        If that email has an account, we sent it a link to pick a new password.
+        If it doesn't come in a few minutes, check your spam folder or try again.
+      </p>
+    </div>
+    <form v-else class="nook-form" @submit.prevent="requestLink">
+      <div class="nook-field">
+        <label class="nook-field__label" for="email">Email</label>
+        <input
+          id="email"
+          v-model="email"
+          class="nook-input"
+          type="email"
+          autocomplete="username"
+          required
+        >
+      </div>
+      <p
+        v-if="errorMessage"
+        class="nook-notice nook-notice--problem"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </p>
+      <button
+        class="nook-button nook-button--main"
+        type="submit"
+        :disabled="sending"
+      >
         {{ sending ? "Sending…" : "Email me a link" }}
       </button>
     </form>
-    <NuxtLink to="/sign-in">Back to sign in</NuxtLink>
-  </main>
+    <NuxtLink class="nook-link" to="/sign-in">Back to sign in</NuxtLink>
+  </NookScreen>
 </template>
 
 <script setup lang="ts">
@@ -49,10 +67,3 @@ async function requestLink() {
   sending.value = false;
 }
 </script>
-
-<style scoped>
-label {
-  display: block;
-  margin-bottom: 0.75rem;
-}
-</style>

@@ -1,0 +1,109 @@
+/**
+ * Every color, size and space in the app. nook.css and the pages use these by name, never a color of their own.
+ */
+
+/**
+ * The font, DINish. Free to use, see app/assets/fonts/DINish-LICENSE.txt.
+ * DINish-latin: Everyday letters, numbers and punctuation.
+ * DINish-extra: Letters for names like Łukasz. The browser only downloads it when a page has one.
+ * unicode-range: Which characters each file holds.
+ * swap: Shows the text in a backup font until this one arrives, instead of leaving it blank.
+ */
+@font-face {
+  font-family: "DINish";
+  src: url("../fonts/DINish-latin.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0, U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC,
+    U+300-301, U+303-304, U+308, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: "DINish";
+  src: url("../fonts/DINish-extra.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+100-130, U+132-137, U+139-13E, U+141-148, U+14A-151, U+154-17E, U+192, U+19A, U+19F,
+    U+1CD-1D4, U+1E6-1ED, U+1F0, U+1F4-1F5, U+218-21B, U+237, U+23D, U+275, U+2C7, U+2D8-2D9,
+    U+2DB, U+2DD, U+302, U+306-307, U+30A-30C, U+312, U+326-328, U+391, U+3B1, U+4AE-4AF,
+    U+4E8-4E9, U+1E0C-1E0D, U+1E24-1E25, U+1E30-1E31, U+1E36-1E37, U+1E3E-1E3F, U+1E54-1E55,
+    U+1E5A-1E5B, U+1E62-1E63, U+1E6C-1E6D, U+1E80-1E85, U+1E92-1E93, U+1E9E, U+1EA0-1EA1,
+    U+1EB8-1EB9, U+1ECA-1ECD, U+1EE4-1EE5, U+1EF2-1EF5, U+2010, U+2020-2021, U+2030, U+2070,
+    U+2074-2079, U+25CC, U+2E17, U+FB01-FB02;
+}
+
+:root {
+  --font-sans: "DINish", "DIN Alternate", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+
+  /* Colors */
+  --top: #f3dbe3; /* Set by the store. The band across the top of every screen. */
+  --on-top: #272325; /* Worked out from top: dark or white, whichever reads. Text and focus ring on top. */
+  --main: #7a1f42; /* Set by the store. Main button, links, ticked boxes. Text in it reads on page, panel and main-tint. */
+  --main-deep: #5c0124; /* Worked out from main. The main button under the pointer. */
+  --main-tint: #f4edf0; /* Worked out from main. Selected and open rows. Text on it: ink, ink-soft, main, low, problem. */
+  --page: #ffffff; /* Background of everything under the band, and of fields, chips and panels. Also the text on main, main-deep and ink. */
+  --panel: #f6f2f4; /* Read-only fields, plain notices and rows under the pointer. Text on it: ink, ink-soft, main, low, problem, good. */
+  --ink: #272325; /* Main text, chips that are on, and the undo bar. */
+  --ink-soft: #5e5659; /* Authors and help text. Reads on page, panel and main-tint. */
+  --edge: #272325; /* Outline of anything a person can click, type in or pick up. */
+  --line: #d6cccf; /* Thin rule between rows. Decoration only. */
+  --mint: #c3e6de; /* On, yes, more. A switch that is on, and the stepper under the pointer. Text on it: ink. */
+  --butter: #ffe08a; /* Look here. The Low sticker, attention notices and chips under the pointer. Text on it: ink, low. */
+  --sky: #cfdcf5; /* One of four fields a cover can sit on in the open book. Text on it: ink. */
+  --low: #874a00; /* The word Low, in text. Reads on page, panel, main-tint and butter. */
+  --problem: #a02114; /* Out of stock, errors and delete. Reads on page, panel, main-tint and problem-tint. */
+  --problem-tint: #fdecea; /* Background of a notice about something broken. */
+  --good: #25613f; /* The word Saved. Reads on page and panel. */
+  --focus: #0b57a4; /* Keyboard focus ring, 3px with a 3px gap, everywhere except on top and the undo bar. */
+  --scrim: rgba(39, 35, 37, 0.5); /* Behind an open dialog. */
+
+  /* Type sizes */
+  --text-page: 2.125rem; /* Size of title-page. */
+  --text-open: 1.4375rem; /* Size of title-open. */
+  --text-section: 1.25rem; /* Size of title-section. */
+  --text-body: 1rem; /* Size of body and title-book. */
+  --text-small: 0.9375rem; /* Size of small. */
+
+  /* Space */
+  --space-1: 4px; /* Inside stickers; between a label and its field. */
+  --space-2: 8px; /* Between chips and buttons. */
+  --space-3: 12px; /* Inside controls; between a cover and its title. */
+  --space-4: 16px; /* Side padding of phone screens; between fields. */
+  --space-5: 24px; /* Side padding of desktop screens; between covers. */
+  --space-6: 36px; /* Between the list and the open book; between sections. */
+
+  /* Corners */
+  --radius: 8px; /* Buttons, fields, menus, notices and the page edge of a cover. */
+  --radius-small: 4px; /* Checkboxes and stickers. */
+  --radius-large: 12px; /* The open book and dialogs. */
+  --radius-round: 99px; /* Chips and switches. */
+
+  /* Outlines */
+  --outline: 2px; /* Thickness of every edge outline. */
+  --outline-cover: 2px; /* Thickness of the outline around a cover. */
+  --ring: 3px; /* Ring in main around the book someone is pointing at or has open. It doesn't move and has no solid shadow. */
+
+  /* Shadow */
+  --shadow-panel: 6px 6px 0 #272325; /* Only things that open on top: the open book panel, dialogs and menus. */
+
+  /* Sizes */
+  --control: 44px; /* Height of buttons, fields and steppers. Chips are 38px. */
+  --cover-width: 146px; /* Smallest width of a cover in the grid. People change it with the slider, 96 to 230. 104px on phones. */
+  --cover-row: 44px; /* Width of a cover in a list. */
+  --panel-width: 336px; /* The open book, beside the list. */
+  --dialog-width: 460px; /* Widest a dialog gets. */
+  --page-width: 1280px; /* Widest the content of a screen gets. */
+
+  /* Motion */
+  --speed: 120ms; /* The ring appearing and a switch sliding. Nothing else moves. */
+
+  /* Stacking order */
+  --layer-bar: 5; /* The open book on small screens, and the bar for selected books. */
+  --layer-menu: 6; /* Open menus. */
+  --layer-undo: 9; /* Undo bar. */
+}
