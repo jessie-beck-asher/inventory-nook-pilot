@@ -29,12 +29,15 @@ const user = useState<{ role: string } | null>('user')
 
 /**
  * Warns owners when the Square connection is about to run out. Only owners ask, because the server turns staff away.
+ * lazy, server: Checked in the browser after the page shows, so a slow answer from Square can't hold up the page.
  * runsOutOn: The date, such as "January 20". Empty when there's nothing to warn about, or if checking didn't work.
  * hasRunOut: The date has already passed.
  * timeZone: Fixed, so the server and the browser always write the same date.
  */
-const { data: expiry } = await useFetch('/api/square/expiry', {
+const { data: expiry } = useFetch('/api/square/expiry', {
   immediate: user.value?.role === 'owner',
+  lazy: true,
+  server: false,
 })
 const runsOutOn = computed(() =>
   expiry.value?.runsOutAt

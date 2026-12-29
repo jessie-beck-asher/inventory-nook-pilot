@@ -13,6 +13,8 @@ export const config = { schedule: "0 10 * * 1" };
  * Renews every store's Square token, so a store that hasn't opened the app in a while stays connected.
  * It's a backup: the app also renews a store's token when someone uses it. See getSquareToken in server/utils/square.ts.
  * process.env: Netlify runs this file by itself, without Nuxt, so there's no runtimeConfig to read from.
+ * Promise.all: Renews the stores at the same time, because Netlify stops the job after 30 seconds and one slow store
+ *   can take 8. With many more stores, check Square's limits first.
  * catch: One store failing doesn't stop the others. Owners see a message on the home page if it keeps failing.
  */
 export default async function renewAll() {
@@ -26,17 +28,19 @@ export default async function renewAll() {
 
   const connections = await database.select().from(squareConnection);
   let renewedCount = 0;
-  for (const { storeId, refreshToken } of connections) {
-    try {
-      const renewed = await renewSquareTokens(app, refreshToken);
-      await database
-        .update(squareConnection)
-        .set(renewed)
-        .where(eq(squareConnection.storeId, storeId));
-      renewedCount++;
-    } catch {
-      console.error("Couldn't renew the Square token for store", storeId);
-    }
-  }
+  await Promise.all(
+    connections.map(async ({ storeId, refreshToken }) => {
+      try {
+        const renewed = await renewSquareTokens(app, refreshToken);
+        await database
+          .update(squareConnection)
+          .set(renewed)
+          .where(eq(squareConnection.storeId, storeId));
+        renewedCount++;
+      } catch {
+        console.error("Couldn't renew the Square token for store", storeId);
+      }
+    }),
+  );
   console.log(`Renewed ${renewedCount} of ${connections.length} Square tokens.`);
 }
