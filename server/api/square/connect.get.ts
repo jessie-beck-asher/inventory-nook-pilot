@@ -12,7 +12,8 @@ import { settings } from "../../../shared/settings";
  * session: Off, so the owner always sees which Square account they're signed in to. Square requires it on live.
  */
 export default defineEventHandler((event) => {
-  const { appUrl, squareApplicationId } = useRuntimeConfig();
+  const { appUrl } = useRuntimeConfig();
+  const { environment, applicationId } = squareApp();
   const state = generateId(32);
   setCookie(event, "square_state", `${event.context.user.id}.${state}`, {
     httpOnly: true,
@@ -22,10 +23,10 @@ export default defineEventHandler((event) => {
     maxAge: 10 * 60,
   });
   const query = new URLSearchParams({
-    client_id: squareApplicationId,
+    client_id: applicationId,
     scope: settings.squarePermissions.join(" "),
     session: "false",
     state,
   });
-  return sendRedirect(event, `${squareAddress()}/oauth2/authorize?${query}`);
+  return sendRedirect(event, `${squareAddress(environment)}/oauth2/authorize?${query}`);
 });

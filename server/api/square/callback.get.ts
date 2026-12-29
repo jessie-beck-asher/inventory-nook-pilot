@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
   if (!storeId) return finish("failed");
 
   try {
-    const connection = await requestSquareTokens({
+    const connection = await requestSquareTokens(squareApp(), {
       grant_type: "authorization_code",
       code: String(query.code),
     });
