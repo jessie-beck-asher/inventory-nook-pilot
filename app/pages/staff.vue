@@ -119,11 +119,12 @@ const undo = ref<Person | null>(null);
  * Saves a switch as soon as it's flipped, then reloads the list, so the page always shows what's really saved.
  * catch: The change may still have saved, for example if the internet dropped before the answer came back.
  * person: The staff member, with canEditItems already set to the new value.
- * savingIds: Who is being saved or removed. Their buttons can't be clicked again until that's finished.
+ * savingIds: Who is being saved or removed. Their buttons and Undo do nothing until that's finished.
  * undo: The last change that saved, for the Undo bar. Undo runs this again with the opposite value.
  * refresh: Reloads the list. If that fails too, the page says it couldn't load instead of showing a guess.
  */
 async function saveToggle(person: Person) {
+  if (savingIds.value.has(person.id)) return;
   saveError.value = "";
   savingIds.value.add(person.id);
   try {
