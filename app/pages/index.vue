@@ -32,14 +32,7 @@
 
     <template v-else>
       <p
-        v-if="checkError"
-        class="nook-notice nook-notice--problem"
-        role="alert"
-      >
-        Couldn't reach your store in Square. Try again in a minute.
-      </p>
-      <p
-        v-else-if="runsOutOn"
+        v-if="runsOutOn"
         class="nook-notice nook-notice--attention"
         role="alert"
       >
@@ -51,25 +44,7 @@
           Connect again
         </NuxtLink>
       </p>
-      <p
-        v-if="changesMessage && !checkError"
-        class="nook-notice nook-notice--attention"
-        role="status"
-      >
-        {{ changesMessage }}
-      </p>
-      <div v-if="connection?.connected" class="nook-button-row">
-        <button
-          class="nook-button"
-          type="button"
-          :disabled="gettingBooks"
-          @click="getBooks"
-        >
-          {{ gettingBooks ? "Getting your books..." : "Get books from Square" }}
-        </button>
-        <span role="status">{{ booksMessage }}</span>
-      </div>
-      <BookList />
+      <BookList @disconnected="showConnect" />
     </template>
   </NookScreen>
 </template>
@@ -83,8 +58,8 @@ useHead({ title: "Inventory Nook" });
 const user = useState<{ role: string } | null>("user");
 
 /**
- * What to say after a trip to Square. The words come from server/api/square/callback.get.ts.
- * justConnected: It worked, so the page gets the store's books right away.
+ * What to say after a trip to Square. The words come from server/api/square/callback.get.ts. When it worked, there's
+ * nothing to say: the books start coming in.
  */
 const messages: Record<string, string> = {
   denied: "Square wasn't connected, because the request was denied.",
@@ -93,9 +68,7 @@ const messages: Record<string, string> = {
     "That's a different Square account from the one this store uses. Nothing was changed.",
   failed: "Something went wrong with Square. Try connecting again in a minute.",
 };
-const result = String(useRoute().query.result);
-const message = messages[result];
-const justConnected = result === "connected";
+const message = messages[String(useRoute().query.result)];
 
 /**
  * Whether the store has ever been connected. Quick, because it only looks in our database, so the page can wait for it.
@@ -147,60 +120,11 @@ const runsOutOn = computed(() =>
     : "",
 );
 
-const gettingBooks = ref(false);
-const booksMessage = ref("");
-
 /**
- * Copies the store's books from Square into our database, then loads the list again. Runs by itself right after connecting, or from the button.
- * 403: They aren't an owner anymore. Their role changed while the page was open.
- * 409: Square won't let the app in anymore. Checking the connection again makes the page ask the owner to connect.
+ * Runs when the list finds out Square won't let the app in anymore. Checking the connection again makes the page ask an
+ * owner to connect. Staff can't connect, so the list tells them who to ask.
  */
-async function getBooks() {
-  gettingBooks.value = true;
-  booksMessage.value = "";
-  try {
-    const { count } = await $fetch("/api/book-index", { method: "POST" });
-    booksMessage.value = `Found ${count} ${count === 1 ? "book" : "books"} in Square.`;
-    await refreshNuxtData("books");
-  } catch (error) {
-    const { statusCode } = error as { statusCode?: number };
-    booksMessage.value =
-      statusCode === 403
-        ? "You don't have access to this. Ask a store owner."
-        : "Couldn't get your books from Square. Try again in a minute.";
-    if (statusCode === 409) await checkAgain();
-  } finally {
-    gettingBooks.value = false;
-  }
+function showConnect() {
+  if (user.value?.role === "owner") checkAgain();
 }
-
-/**
- * Looks for changes in Square after the page shows, then loads the list again if there were any. The saved list shows
- * right away, so nobody waits for this.
- * 409: The store isn't connected. Owners already get their own message about that.
- */
-const changesMessage = ref("");
-async function checkForChanges() {
-  try {
-    const { changed } = await $fetch("/api/book-index/check", {
-      method: "POST",
-    });
-    if (changed) await refreshNuxtData("books");
-  } catch (error) {
-    changesMessage.value =
-      (error as { statusCode?: number }).statusCode === 409
-        ? "Square isn't connected right now. Ask a store owner to connect it again."
-        : "Couldn't check Square for changes, so this list might be out of date.";
-  }
-}
-
-/**
- * Right after connecting, gets every book. Any other time, only looks for changes. An owner who never connected has
- * nothing to check.
- */
-onMounted(() => {
-  if (neverConnected.value) return;
-  if (justConnected) getBooks();
-  else checkForChanges();
-});
 </script>

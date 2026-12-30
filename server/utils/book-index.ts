@@ -2,16 +2,16 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { bookIndex, squareConnection } from "../database/schema";
 
 /**
- * Keeps book_index matching Square. Any file in server/ can use replaceBooks and updateBooks without importing them.
+ * Keeps book_index matching Square. Any file in server/ can use updateBooks without importing it.
  * Each book has one row. Changes overwrite it, and books that are gone from Square are deleted, so nothing old is kept.
  */
 
 /**
- * Copies every book from Square, replacing what was there. Returns how many there are.
+ * Copies every book from Square, replacing what was there. Only for a store that was never checked.
  * Everything is read from Square before anything is saved, so if Square fails partway, the old copy stays as it was.
  * batch: Saves everything together. If one part fails, none of it is saved.
  */
-export async function replaceBooks(storeId: number) {
+async function replaceBooks(storeId: number) {
   const startedAt = Date.now();
   const { items, checkedAt } = await getItems(storeId);
   const books = items.flatMap(({ book }) => book ?? []);
@@ -24,7 +24,6 @@ export async function replaceBooks(storeId: number) {
     database.delete(bookIndex).where(eq(bookIndex.storeId, storeId)),
     ...saveBooks(storeId, books, stock),
   ]);
-  return books.length;
 }
 
 /**
