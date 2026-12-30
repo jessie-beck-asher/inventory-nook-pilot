@@ -1,7 +1,14 @@
 // The app's database tables, described in TypeScript.
 // `pnpm db:generate` compares this file to the last migration and writes the difference as SQL.
 
-import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 /**
  * Represents a physical bookstore in the inventory system.
@@ -32,3 +39,36 @@ export const squareConnection = pgTable("square_connection", {
   refreshToken: text("refresh_token").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+/**
+ * A copy of each store's books, so lists and searches don't have to ask Square. Only ever filled from Square.
+ * storeId, squareItemId: Together they name one row, so a store can't have the same book twice.
+ * squareVariationId: Square's ID for the version of the book that has the ISBN. Square counts stock by this one.
+ * title: Exactly as it is in Square.
+ * author: Read from titles like "Title by Author". Empty when the title doesn't have one.
+ * isbn: The barcode in Square.
+ * sku: The store's own code. Empty if there isn't one.
+ * priceCents: The price in cents, so $18.99 is 1899. Empty if the price gets typed in at the register.
+ * stock: How many the store has. Empty if Square has no count for it.
+ * coverUrl: The address of the book's first picture in Square. Empty if there isn't one.
+ * squareVersion: Square's number for this version of the item. It's a new one after every edit.
+ */
+export const bookIndex = pgTable(
+  "book_index",
+  {
+    storeId: integer("store_id")
+      .notNull()
+      .references(() => stores.id),
+    squareItemId: text("square_item_id").notNull(),
+    squareVariationId: text("square_variation_id").notNull(),
+    title: text("title").notNull(),
+    author: text("author"),
+    isbn: text("isbn").notNull(),
+    sku: text("sku"),
+    priceCents: integer("price_cents"),
+    stock: integer("stock"),
+    coverUrl: text("cover_url"),
+    squareVersion: bigint("square_version", { mode: "number" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.storeId, table.squareItemId] })],
+);

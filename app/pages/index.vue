@@ -57,6 +57,16 @@
       <div class="nook-empty">
         <h2 class="nook-title-section">Your books will show up here</h2>
         <p>We're still building this part.</p>
+        <button
+          v-if="connection?.connected"
+          class="nook-button"
+          type="button"
+          :disabled="gettingBooks"
+          @click="getBooks"
+        >
+          {{ gettingBooks ? "Getting your books..." : "Get books from Square" }}
+        </button>
+        <p role="status">{{ booksMessage }}</p>
       </div>
     </template>
   </NookScreen>
@@ -98,7 +108,11 @@ const { data: connection, error: connectionError } = await useFetch(
  * Whether the connection still works. Asks Square, so it runs in the browser after the page shows. That way a slow answer
  * can't hold up the page.
  */
-const { data: check, error: checkError } = useFetch("/api/square/check", {
+const {
+  data: check,
+  error: checkError,
+  refresh: checkAgain,
+} = useFetch("/api/square/check", {
   immediate: connection.value?.connected === true,
   lazy: true,
   server: false,
@@ -130,4 +144,34 @@ const runsOutOn = computed(() =>
       })
     : "",
 );
+
+const gettingBooks = ref(false);
+const booksMessage = ref("");
+
+/**
+ * Copies the store's books from Square into our database. Runs by itself right after connecting, or from the button.
+ * 403: They aren't an owner anymore. Their role changed while the page was open.
+ * 409: Square won't let the app in anymore. Checking the connection again makes the page ask the owner to connect.
+ */
+async function getBooks() {
+  gettingBooks.value = true;
+  booksMessage.value = "";
+  try {
+    const { count } = await $fetch("/api/book-index", { method: "POST" });
+    booksMessage.value = `Found ${count} ${count === 1 ? "book" : "books"} in Square.`;
+  } catch (error) {
+    const { statusCode } = error as { statusCode?: number };
+    booksMessage.value =
+      statusCode === 403
+        ? "You don't have access to this. Ask a store owner."
+        : "Couldn't get your books from Square. Try again in a minute.";
+    if (statusCode === 409) await checkAgain();
+  } finally {
+    gettingBooks.value = false;
+  }
+}
+
+onMounted(() => {
+  if (justConnected && connection.value?.connected) getBooks();
+});
 </script>
