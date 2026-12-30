@@ -100,10 +100,12 @@ const filter = ref<"all" | "out">("all");
  * key: One fixed name, so the old books stay on the page until the new ones arrive.
  */
 const query = computed(() => ({ sort: sort.value, out: filter.value === "out" }));
-const { data: first, error } = await useFetch("/api/books", {
-  key: "books",
-  query,
-});
+const {
+  data: first,
+  error,
+  status,
+  refresh,
+} = await useFetch("/api/books", { key: "books", query });
 
 /**
  * more: The batches after the first. Emptied whenever the first one changes, because the order may be different.
@@ -129,10 +131,12 @@ const total = computed(() =>
 /**
  * Gets the next batch and adds it to the end.
  * startedWith: The list this batch belongs to. If the sort or filter changed while waiting, the batch is thrown away.
+ * reloading: The whole list is being loaded again, so this waits, and a batch that was already on its way is thrown away.
  */
 const loading = ref(false);
+const reloading = ref(false);
 async function loadMore() {
-  if (loading.value) return;
+  if (loading.value || reloading.value) return;
   loading.value = true;
   moreError.value = false;
   const startedWith = first.value;
@@ -140,7 +144,9 @@ async function loadMore() {
     const next = await $fetch("/api/books", {
       query: { ...query.value, offset: books.value.length },
     });
-    if (first.value === startedWith) more.value.push(...next.books);
+    if (first.value === startedWith && !reloading.value) {
+      more.value.push(...next.books);
+    }
   } catch {
     if (first.value === startedWith) moreError.value = true;
   } finally {
@@ -164,10 +170,15 @@ onMounted(() => {
     { rootMargin: "800px" },
   );
   watch(
-    [end, books, loading],
+    [end, books, loading, reloading],
     () => {
       observer.disconnect();
-      if (end.value && !loading.value && !moreError.value) {
+      if (
+        end.value &&
+        !loading.value &&
+        !reloading.value &&
+        !moreError.value
+      ) {
         observer.observe(end.value);
       }
     },
@@ -213,14 +224,23 @@ async function checkForChanges() {
 
 /**
  * Loads the list again with as many books as it has now, so nobody loses their place.
- * startedWith: If the sort or filter changed while waiting, this one is thrown away, because the new list is already fresh.
+ * pending: A new sort or filter is still loading. It may have started before the update, so this waits for it to finish.
+ * startedWith: If the sort or filter changed after that, this one is thrown away, because the new list is already fresh.
  */
 async function loadAgain() {
+  if (status.value === "pending") await refresh({ dedupe: "defer" });
   const startedWith = first.value;
-  const fresh = await $fetch("/api/books", {
-    query: { ...query.value, limit: books.value.length },
-  });
-  if (first.value === startedWith) first.value = fresh;
+  reloading.value = true;
+  try {
+    const fresh = await $fetch("/api/books", {
+      query: { ...query.value, limit: books.value.length },
+    });
+    if (first.value === startedWith && status.value !== "pending") {
+      first.value = fresh;
+    }
+  } finally {
+    reloading.value = false;
+  }
 }
 
 /**
