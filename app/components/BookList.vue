@@ -122,10 +122,10 @@ const total = computed(() =>
  * Gets the next batch and adds it to the end.
  * startedWith: The list this batch belongs to. If the sort or filter changed while waiting, the batch is thrown away.
  */
-let loading = false;
+const loading = ref(false);
 async function loadMore() {
-  if (loading) return;
-  loading = true;
+  if (loading.value) return;
+  loading.value = true;
   moreError.value = false;
   const startedWith = first.value;
   try {
@@ -136,7 +136,7 @@ async function loadMore() {
   } catch {
     if (first.value === startedWith) moreError.value = true;
   } finally {
-    loading = false;
+    loading.value = false;
   }
 }
 
@@ -144,7 +144,8 @@ async function loadMore() {
  * Loads more when the end of the list gets close to the screen.
  * end: An empty element after the last book. It's only there while there are more to load.
  * rootMargin: Starts 800 pixels early, so the next books are usually there before anyone reaches the bottom.
- * watch: Starts watching again after each batch. Otherwise a tall screen that still shows the end would never load more.
+ * watch: Starts watching again after each batch, even one that was thrown away. Otherwise a tall screen that still shows
+ *   the end would never load more. After an error it waits for Try again, so it doesn't keep asking over and over.
  */
 const end = ref<HTMLElement | null>(null);
 onMounted(() => {
@@ -155,10 +156,12 @@ onMounted(() => {
     { rootMargin: "800px" },
   );
   watch(
-    [end, books],
+    [end, books, loading],
     () => {
       observer.disconnect();
-      if (end.value) observer.observe(end.value);
+      if (end.value && !loading.value && !moreError.value) {
+        observer.observe(end.value);
+      }
     },
     { immediate: true, flush: "post" },
   );
