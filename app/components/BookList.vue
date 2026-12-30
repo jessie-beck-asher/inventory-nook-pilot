@@ -2,22 +2,6 @@
   <section class="nook-section">
     <div class="nook-bar">
       <p role="status">{{ total }} {{ total === 1 ? "book" : "books" }}</p>
-      <button
-        v-if="outOfStock > 0 || onlyOut"
-        class="nook-chip"
-        type="button"
-        :aria-pressed="onlyOut"
-        @click="onlyOut = !onlyOut"
-      >
-        <b>{{ outOfStock }}</b> Out of stock
-      </button>
-      <label>
-        <span>Sort</span>
-        <select v-model="sort" class="nook-input">
-          <option value="title">Title</option>
-          <option value="stock">Fewest on hand</option>
-        </select>
-      </label>
       <div class="nook-pick" role="group" aria-label="Show as">
         <button
           type="button"
@@ -34,13 +18,29 @@
           List
         </button>
       </div>
+      <NookChoice
+        v-model="sort"
+        label="Sort"
+        :options="[
+          { value: 'title', name: 'Title' },
+          { value: 'stock', name: 'Fewest on hand' },
+        ]"
+      />
+      <NookChoice
+        v-model="filter"
+        label="Filter"
+        :options="[
+          { value: 'all', name: 'All books' },
+          { value: 'out', name: `Out of stock (${outOfStock})` },
+        ]"
+      />
     </div>
 
     <p v-if="error" class="nook-notice nook-notice--problem" role="alert">
       Couldn't load your books. Reload the page to try again.
     </p>
     <p v-else-if="books.length === 0">
-      {{ onlyOut ? "Nothing is out of stock." : "No books yet." }}
+      {{ filter === "out" ? "Nothing is out of stock." : "No books yet." }}
     </p>
 
     <ul v-else-if="view === 'covers'" class="nook-grid">
@@ -88,14 +88,14 @@ const view = useCookie<"covers" | "list">("nook_view", {
   maxAge: 365 * 24 * 60 * 60,
 });
 const sort = ref<"title" | "stock">("title");
-const onlyOut = ref(false);
+const filter = ref<"all" | "out">("all");
 
 /**
  * The first batch of books. It loads again by itself when the sort or the filter changes.
  * key: One fixed name, so the old books stay on the page until the new ones arrive. The home page also uses it
  *   to load the list again after getting books from Square.
  */
-const query = computed(() => ({ sort: sort.value, out: onlyOut.value }));
+const query = computed(() => ({ sort: sort.value, out: filter.value === "out" }));
 const { data: first, error } = await useFetch("/api/books", {
   key: "books",
   query,
@@ -115,7 +115,7 @@ watch(first, () => {
 const books = computed(() => [...(first.value?.books ?? []), ...more.value]);
 const outOfStock = computed(() => first.value?.outOfStock ?? 0);
 const total = computed(() =>
-  onlyOut.value ? outOfStock.value : (first.value?.all ?? 0),
+  filter.value === "out" ? outOfStock.value : (first.value?.all ?? 0),
 );
 
 /**

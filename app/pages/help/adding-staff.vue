@@ -3,9 +3,9 @@
     <div class="nook-text">
       <p>This one is for store owners.</p>
       <ol>
-        <li>At the top of any page, press <strong>Staff</strong>.</li>
-        <li>Under <strong>Add someone</strong>, enter their name and email, then press <strong>Add and email them</strong>.</li>
-        <li>They get an email with a link. They open it, pick a password, then sign in with their email.</li>
+        <li>Open <strong>Staff</strong> from the menu.</li>
+        <li>Under <strong>Add team member</strong>, enter their name and email, then press <strong>Add</strong>.</li>
+        <li>We email them a link. They open it, pick a password, then sign in with their email.</li>
       </ol>
       <p>The link works once, within {{ settings.linkDays }} days. New people can't change books and items until you <NuxtLink class="nook-link" to="/help/managing-staff">switch that on</NuxtLink>.</p>
       <h2 class="nook-title-section">If it doesn't work</h2>

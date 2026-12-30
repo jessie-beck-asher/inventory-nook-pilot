@@ -1,5 +1,5 @@
 <template>
-  <NookScreen title="Help">
+  <NookScreen title="Help documentation">
     <ul class="nook-queue">
       <li><NuxtLink class="nook-title-book" to="/help/getting-help">Getting help</NuxtLink></li>
       <li><NuxtLink class="nook-title-book" to="/help/signing-in">Signing in and out</NuxtLink></li>

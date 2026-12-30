@@ -7,17 +7,25 @@
         </div>
         <nav v-else class="nook-nav" aria-label="Main">
           <p class="nook-nav__name">Inventory Nook</p>
-          <ul>
-            <li v-for="link in links" :key="link.to">
-              <NuxtLink
-                :to="link.to"
-                :aria-current="isOpen(link.to) ? 'page' : undefined"
-              >
-                {{ link.name }}
-              </NuxtLink>
-            </li>
-          </ul>
-          <div class="nook-nav__side">
+          <button
+            class="nook-nav__open"
+            type="button"
+            popovertarget="menu"
+            aria-label="Menu"
+          >
+            <span class="nook-bars" />
+          </button>
+          <div id="menu" ref="menu" class="nook-nav__menu" popover>
+            <ul @click="menu?.hidePopover()">
+              <li v-for="link in links" :key="link.to">
+                <NuxtLink
+                  :to="link.to"
+                  :aria-current="isOpen(link.to) ? 'page' : undefined"
+                >
+                  {{ link.name }}
+                </NuxtLink>
+              </li>
+            </ul>
             <button type="button" @click="signOut">Sign out</button>
           </div>
         </nav>
@@ -54,7 +62,11 @@ const user = useState<{ role: string } | null>("user");
 
 /**
  * The menu. Staff only shows for owners.
+ * popover: On phones, the browser opens and closes it from the menu button, and closes it on Escape or a tap outside.
+ *   Wider screens always show it, so nook.css ignores the popover there.
+ * hidePopover: Closes it after picking a link, for when someone picks the page they're already on.
  */
+const menu = useTemplateRef<HTMLElement>("menu");
 const links = computed(() => [
   { name: "Home", to: "/" },
   ...(user.value?.role === "owner"
@@ -86,6 +98,7 @@ async function signOut() {
     await navigateTo("/sign-in");
     return;
   }
+  menu.value?.hidePopover();
   signOutError.value = "Couldn't sign out. Try again in a minute.";
 }
 </script>

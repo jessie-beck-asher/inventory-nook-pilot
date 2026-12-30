@@ -7,8 +7,7 @@
       <p v-if="error" class="nook-notice nook-notice--problem" role="alert">
         Couldn't load the staff list. Try again in a minute.
       </p>
-      <section v-else class="nook-section">
-        <h2 class="nook-title-section">Your team</h2>
+      <section v-else class="nook-section" aria-label="Staff">
         <p
           v-if="saveError"
           class="nook-notice nook-notice--problem"
@@ -16,38 +15,48 @@
         >
           {{ saveError }}
         </p>
-        <ul class="nook-queue">
+        <p v-if="people?.length === 0">No staff yet.</p>
+        <ul v-else class="nook-queue">
           <li v-for="person in people" :key="person.id" class="person">
             <div :id="`name-${person.id}`">
               <span class="nook-title-book">{{ person.name }}</span>
               <span class="nook-small">{{ person.email }}</span>
             </div>
-            <span v-if="person.role === 'owner'" class="person__access">
-              Owner: can do everything
-            </span>
-            <template v-else>
-              <button
-                class="nook-button"
-                type="button"
-                :aria-label="`Remove ${person.name}`"
-                :disabled="savingIds.has(person.id)"
-                @click="askToRemove(person)"
-              >
-                Remove
-              </button>
-              <label class="nook-line person__access">
-                <span>Can edit books and items</span>
-                <input
-                  v-model="person.canEditItems"
-                  class="nook-switch"
-                  type="checkbox"
-                  role="switch"
-                  :aria-describedby="`name-${person.id}`"
+            <button
+              class="person__caret"
+              type="button"
+              :aria-label="`More for ${person.name}`"
+              :popovertarget="`menu-${person.id}`"
+            />
+            <ul
+              :id="`menu-${person.id}`"
+              class="nook-menu"
+              popover
+              @beforetoggle="placeMenu"
+            >
+              <li>
+                <button
+                  class="nook-menu__delete"
+                  type="button"
                   :disabled="savingIds.has(person.id)"
-                  @change="saveToggle(person)"
+                  @click="askToRemove(person)"
                 >
-              </label>
-            </template>
+                  Remove {{ person.name }}
+                </button>
+              </li>
+            </ul>
+            <label class="nook-line">
+              <span>Can edit books and items</span>
+              <input
+                v-model="person.canEditItems"
+                class="nook-switch"
+                type="checkbox"
+                role="switch"
+                :aria-describedby="`name-${person.id}`"
+                :disabled="savingIds.has(person.id)"
+                @change="saveToggle(person)"
+              >
+            </label>
           </li>
         </ul>
       </section>
@@ -65,6 +74,14 @@
           @click="saveToggle({ ...undo, canEditItems: !undo.canEditItems })"
         >
           Undo
+        </button>
+        <button
+          class="nook-undo__close"
+          type="button"
+          aria-label="Close"
+          @click="undo = null"
+        >
+          ×
         </button>
       </div>
     </div>
@@ -99,7 +116,7 @@
 useHead({ title: "Staff" });
 
 /**
- * Everyone in the store. The server only answers owners, so its 403 is what shows the no-access message.
+ * The store's staff. The server only answers owners, so its 403 is what shows the no-access message.
  * AddStaff stays on the page if reloading the list fails, so the message about the person just added isn't lost.
  * deep: Lets the page notice when one person's toggle changes, not only when the whole list does.
  */
@@ -114,6 +131,18 @@ type Person = { id: string; name: string; canEditItems: boolean };
 const saveError = ref("");
 const savingIds = ref(new Set<string>());
 const undo = ref<Person | null>(null);
+
+/**
+ * Puts a person's menu right under their caret, just before it opens. The browser opens and closes it, and closes it on
+ * Escape or a click outside (popover), but it doesn't know where the caret is.
+ * scrollY: Measured from the top of the page, so the menu scrolls along with the list.
+ */
+function placeMenu(event: Event) {
+  const menu = event.target as HTMLElement;
+  const caret = menu.previousElementSibling!.getBoundingClientRect();
+  menu.style.top = `${caret.bottom + window.scrollY}px`;
+  menu.style.right = `${document.documentElement.clientWidth - caret.right}px`;
+}
 
 /**
  * Saves a switch as soon as it's flipped, then reloads the list, so the page always shows what's really saved.
@@ -180,7 +209,8 @@ async function removePerson() {
 
 <style scoped>
 /**
- * One person in the list: their name with Remove beside it, and what they can do below.
+ * One person in the list: their name with a caret on the right, then what they can do.
+ * person__caret: Opens a small menu with the choice to remove them.
  */
 .person {
   display: grid;
@@ -190,8 +220,22 @@ async function removePerson() {
   padding: var(--space-3) 6px;
 }
 
-.person__access {
+.person__caret {
+  width: var(--control);
+  height: var(--control);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--select-caret) center / 18px no-repeat;
+  cursor: pointer;
+}
+
+.person__caret:hover {
+  background-color: var(--panel);
+}
+
+.person .nook-line {
   grid-column: 1 / -1;
+  width: 100%;
   max-width: 28rem;
 }
 </style>

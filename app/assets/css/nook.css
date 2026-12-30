@@ -108,9 +108,11 @@ body {
 
 /**
  * The band across the top, in the store's color.
- * nook-nav: The app's name, the menu, and Sign out on the right.
+ * nook-nav: The app's name on the left, the menu on the right.
+ * nook-nav__menu: The links and Sign out. On phones it's a panel that opens from nook-nav__open, the menu button.
+ * nook-bars: The three lines on the menu button. The top and bottom lines are borders, the middle one is the background.
  * aria-current: The page someone is on. It shows as a white tab.
- * nook-top__title: The row with the page's title.
+ * nook-top__title: The page's title, centered.
  */
 .nook-top {
   background: var(--top);
@@ -125,22 +127,33 @@ body {
 .nook-top__inner {
   max-width: var(--page-width);
   margin: 0 auto;
-  padding: 14px var(--space-5) var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-4);
 }
 
 .nook-nav {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-5);
-  margin-bottom: 18px;
+  justify-content: space-between;
+  gap: var(--space-5);
 }
 
 .nook-nav__name {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--text-section);
   font-weight: 800;
   white-space: nowrap;
+}
+
+.nook-nav__menu {
+  position: static;
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
 }
 
 .nook-nav ul {
@@ -149,26 +162,25 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .nook-nav :is(a, button) {
   display: block;
-  padding: 7px var(--space-3);
+  padding: 5px var(--space-3);
   border: var(--outline) solid transparent;
   border-radius: var(--radius);
   background: none;
   color: inherit;
   font: inherit;
+  text-align: left;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .nook-nav :is(a, button):hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: var(--page);
+  color: var(--ink);
 }
 
 .nook-nav a[aria-current="page"] {
@@ -178,26 +190,24 @@ body {
   font-weight: 700;
 }
 
-.nook-nav :is(a, button):focus-visible {
-  outline-offset: -5px;
-}
-
 .nook-nav a[aria-current="page"]:focus-visible {
   outline-color: var(--focus);
 }
 
-.nook-nav__side {
-  display: flex;
-  align-items: center;
-  margin-left: auto;
+.nook-nav .nook-nav__open {
+  display: none;
+}
+
+.nook-bars {
+  width: 20px;
+  height: 14px;
+  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat;
+  border-block: 2px solid currentColor;
 }
 
 .nook-top__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-2);
+  text-align: center;
 }
 
 /**
@@ -330,18 +340,12 @@ body {
 .nook-input {
   width: 100%;
   min-height: var(--control);
-  padding: 8px 12px;
+  padding: 5px 12px;
   border: var(--outline) solid var(--edge);
   border-radius: var(--radius);
   background: var(--page);
   color: var(--ink);
   font: 400 var(--text-body) / 1.4 var(--font-sans);
-}
-
-select.nook-input {
-  padding-right: 36px;
-  appearance: none;
-  background: var(--page) var(--select-caret) right 12px center / 14px no-repeat;
 }
 
 .nook-switch {
@@ -395,7 +399,6 @@ select.nook-input {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: var(--outline) solid var(--edge);
 }
 
 .nook-queue li {
@@ -428,56 +431,45 @@ select.nook-input {
 /**
  * The bar above the books.
  * nook-bar: How many books there are, then the ways to change what's showing.
- * nook-chip: A filter that turns on and off with one press.
+ * order: Puts Covers and List last on wide screens. On phones they stay beside the count, above the sort and filter.
+ * nook-choice: A dropdown with its label, for Sort and Filter. It opens a nook-menu.
  * nook-pick: Two choices side by side. The one that's on is dark.
  */
 .nook-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) 22px;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .nook-bar > p {
   margin: 0 auto 0 0;
-  font-size: 1.125rem;
+  font-size: var(--text-section);
   font-weight: 700;
 }
 
-.nook-bar label {
+.nook-choice {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.nook-bar .nook-input {
-  width: auto;
-}
-
-.nook-chip {
-  min-height: 38px;
-  padding: 0 13px;
-  border: var(--outline) solid var(--edge);
-  border-radius: var(--radius-round);
-  background: var(--page);
-  color: var(--ink);
-  font: 400 var(--text-body) var(--font-sans);
+.nook-choice .nook-input {
+  width: 10rem;
+  padding-right: 36px;
+  background: var(--page) var(--select-caret) right 12px center / 14px no-repeat;
+  text-align: left;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.nook-chip b {
-  margin-right: 3px;
-  font-weight: 800;
+.nook-choice .nook-input:hover {
+  background-color: var(--butter);
 }
 
-.nook-chip:hover {
-  background: var(--butter);
-}
-
-.nook-chip[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--page);
+.nook-bar .nook-pick {
+  order: 1;
 }
 
 .nook-pick {
@@ -489,7 +481,7 @@ select.nook-input {
 }
 
 .nook-pick button {
-  height: 40px;
+  height: calc(var(--control) - 2 * var(--outline));
   padding: 0 14px;
   border: 0;
   background: none;
@@ -500,6 +492,10 @@ select.nook-input {
 
 .nook-pick button + button {
   border-left: var(--outline) solid var(--edge);
+}
+
+.nook-pick button:hover {
+  background: var(--butter);
 }
 
 .nook-pick button[aria-pressed="true"] {
@@ -514,6 +510,7 @@ select.nook-input {
 /**
  * A cover, drawn as a book with a spine and a rounded page edge.
  * ::after: The spine, laid over the picture.
+ * :hover: A ring in the store's main color around the book someone is pointing at.
  * nook-cover__none: A striped blank for a book with no picture, so the gap is easy to spot.
  * nook-cover--row: The small one for lists.
  * nook-sticker: A word on the corner, only when a book needs a look.
@@ -522,6 +519,12 @@ select.nook-input {
 .nook-cover {
   position: relative;
   display: block;
+  border-radius: 2px var(--radius) var(--radius) 2px;
+  transition: box-shadow var(--speed);
+}
+
+:is(.nook-book, .nook-row):hover .nook-cover {
+  box-shadow: 0 0 0 var(--ring) var(--main);
 }
 
 .nook-cover__art {
@@ -602,7 +605,7 @@ select.nook-input {
 
 /**
  * Books, as covers or as rows.
- * nook-grid: As many covers across as fit.
+ * nook-grid: As many covers across as fit. On computers it's 7, or 8 when there's room. See the screen sizes at the end.
  * nook-book: One cover with its title and facts below.
  * nook-row: One book in the list: cover, title, price, how many.
  */
@@ -652,8 +655,71 @@ select.nook-input {
   overflow-wrap: anywhere;
 }
 
+.nook-row:hover {
+  background: var(--panel);
+}
+
 .nook-row > .nook-number {
   text-align: right;
+}
+
+/**
+ * A small menu that opens over the page. The browser opens and closes it (popover). The page says where it goes.
+ * li: Rows in nook-queue have a line under them. A menu inside one doesn't.
+ * aria-current: The choice that's picked now, for a menu that sorts or filters.
+ * nook-menu__delete: The choice that removes something. Goes last.
+ */
+.nook-menu {
+  position: absolute;
+  inset: auto;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-4));
+  margin: 0;
+  padding: 6px 0;
+  border: var(--outline) solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--ink);
+  list-style: none;
+}
+
+.nook-menu li {
+  border: 0;
+}
+
+.nook-menu button {
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.nook-menu button[aria-current="true"] {
+  font-weight: 700;
+}
+
+.nook-menu button:is(:hover, :focus-visible, [aria-current="true"]) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nook-menu button:focus-visible {
+  outline-offset: -4px;
+}
+
+.nook-menu .nook-menu__delete {
+  color: var(--problem);
+}
+
+.nook-menu button:disabled {
+  color: var(--ink-soft);
+  cursor: not-allowed;
 }
 
 /**
@@ -671,7 +737,7 @@ select.nook-input {
 /**
  * Messages.
  * nook-notice: Stays until it no longer applies. --attention is for soon, --problem is for something broken.
- * nook-undo: Says what just changed and offers to take it back. Sits at the bottom of the window.
+ * nook-undo: Says what just changed and offers to take it back. Sits at the bottom of the window until it's closed.
  * nook-dialog: Asks before removing something. ::backdrop is the dimmed page behind it.
  */
 .nook-notice {
@@ -728,6 +794,14 @@ select.nook-input {
   cursor: pointer;
 }
 
+.nook-undo .nook-undo__close {
+  width: var(--control);
+  margin: 0 calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-4));
+  font-size: 1.5rem;
+  font-weight: 400;
+  text-decoration: none;
+}
+
 .nook-undo button:focus-visible {
   outline-color: var(--page);
   outline-offset: -5px;
@@ -753,10 +827,11 @@ select.nook-input {
 }
 
 /**
- * Smaller screens.
+ * Screen sizes.
  * 56rem: Tablets. Columns stack.
- * 47rem: The menu gets its own row and slides sideways if it doesn't fit.
- * 38rem: Phones. Smaller page titles and side padding.
+ * 56rem and up: Computers. 7 covers across, then 8 from 75rem.
+ * 47rem: The menu goes behind a button, and Sort and Filter sit side by side under the count.
+ * 38rem: Phones. Smaller covers and side padding.
  */
 @media (max-width: 56rem) {
   .nook-columns {
@@ -764,18 +839,94 @@ select.nook-input {
   }
 }
 
+@media (min-width: 56rem) {
+  .nook-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-5) 20px;
+  }
+}
+
+@media (min-width: 75rem) {
+  .nook-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 47rem) {
+  .nook-nav .nook-nav__open {
+    display: grid;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    margin-right: calc(-1 * var(--space-3));
+    padding: 0;
+  }
+
+  .nook-nav__menu {
+    position: absolute;
+    inset: 60px var(--space-4) auto auto;
+    display: none;
+    min-width: 200px;
+    padding: var(--space-2);
+    border: var(--outline) solid var(--edge);
+    border-radius: var(--radius-large);
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  .nook-nav__menu:popover-open {
+    display: grid;
+  }
+
   .nook-nav ul {
-    order: 3;
+    display: grid;
+  }
+
+  .nook-nav__menu :is(a, button) {
     width: 100%;
-    margin-left: -12px;
+    padding: 9px var(--space-3);
+  }
+
+  .nook-nav__menu :is(a, button):hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .nook-nav__menu a[aria-current="page"] {
+    border-color: transparent;
+    background: var(--main-tint);
+  }
+
+  .nook-nav__menu :focus-visible {
+    outline-color: var(--focus);
+    outline-offset: -3px;
+  }
+
+  .nook-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: var(--space-4);
+  }
+
+  .nook-bar .nook-pick {
+    order: 0;
+    justify-self: end;
+  }
+
+  .nook-choice {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .nook-choice .nook-input {
+    width: 100%;
   }
 }
 
 @media (max-width: 38rem) {
   :root {
     --cover-width: 104px;
-    --text-page: 1.625rem;
   }
 
   .nook-grid {
