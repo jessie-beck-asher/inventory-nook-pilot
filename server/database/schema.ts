@@ -2,7 +2,6 @@
 // `pnpm db:generate` compares this file to the last migration and writes the difference as SQL.
 
 import {
-  bigint,
   integer,
   pgTable,
   primaryKey,
@@ -29,6 +28,8 @@ export const stores = pgTable("stores", {
  * merchantId: Square's ID for the account, so connecting a different one later can be noticed.
  * accessToken, refreshToken: Encrypted. The first lets the app into the store, the second gets a new one when it runs out.
  * expiresAt: When the access token stops working. Square gives them 30 days.
+ * itemsCheckedAt, stockCheckedAt: Where the next check for changes starts. Overwritten each time. Empty means it was
+ *   never checked, so the next check copies everything.
  */
 export const squareConnection = pgTable("square_connection", {
   storeId: integer("store_id")
@@ -38,6 +39,8 @@ export const squareConnection = pgTable("square_connection", {
   accessToken: text("access_token").notNull(),
   refreshToken: text("refresh_token").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  itemsCheckedAt: timestamp("items_checked_at", { withTimezone: true }),
+  stockCheckedAt: timestamp("stock_checked_at", { withTimezone: true }),
 });
 
 /**
@@ -51,7 +54,6 @@ export const squareConnection = pgTable("square_connection", {
  * priceCents: The price in cents, so $18.99 is 1899. Empty if the price gets typed in at the register.
  * stock: How many the store has. 0 if Square has no count for it.
  * coverUrl: The address of the book's first picture in Square. Empty if there isn't one.
- * squareVersion: Square's number for this version of the item. It's a new one after every edit.
  */
 export const bookIndex = pgTable(
   "book_index",
@@ -68,7 +70,6 @@ export const bookIndex = pgTable(
     priceCents: integer("price_cents"),
     stock: integer("stock"),
     coverUrl: text("cover_url"),
-    squareVersion: bigint("square_version", { mode: "number" }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.storeId, table.squareItemId] })],
 );

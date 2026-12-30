@@ -20,7 +20,6 @@ describe("readAuthor", () => {
 const covers = new Map([["picture-1", "https://example.com/cover.jpg"]]);
 const item = (changes: SquareItem["item_data"] = {}): SquareItem => ({
   id: "item-1",
-  version: 5,
   item_data: {
     name: "Moon Bakery by Ana Reed (Paperback)",
     product_type: "REGULAR",
@@ -51,7 +50,6 @@ describe("toBook", () => {
       sku: "MB",
       priceCents: 1899,
       coverUrl: "https://example.com/cover.jpg",
-      squareVersion: 5,
     });
   });
 
@@ -74,8 +72,9 @@ describe("toBook", () => {
     expect(toBook(item({ variations: [] }), covers)).toBeNull();
   });
 
-  it("skips events and archived books", () => {
+  it("skips events, and archived or deleted books", () => {
     expect(toBook(item({ product_type: "EVENT" }), covers)).toBeNull();
     expect(toBook(item({ is_archived: true }), covers)).toBeNull();
+    expect(toBook({ ...item(), is_deleted: true }, covers)).toBeNull();
   });
 });
