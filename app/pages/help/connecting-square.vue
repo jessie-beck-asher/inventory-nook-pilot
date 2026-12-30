@@ -10,6 +10,8 @@
       </ol>
       <h2 class="nook-title-section">Getting your books again</h2>
       <p>On the home page, press <strong>Get books from Square</strong>. It replaces Inventory Nook's copy of your books with what's in Square right now. Nothing in Square changes.</p>
+      <h2 class="nook-title-section">If a book is missing</h2>
+      <p>Inventory Nook knows something is a book by its ISBN. In Square, check that the ISBN is in the item's <strong>GTIN</strong> box and starts with 978 or 979. Archived items are left out too. After fixing it, press <strong>Get books from Square</strong>.</p>
       <h2 class="nook-title-section">If it doesn't work</h2>
       <ul>
         <li><strong>"The request was denied":</strong> Deny was pressed in Square. Start again and press Allow.</li>

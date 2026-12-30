@@ -90,6 +90,7 @@ type CountsAnswer = {
 /**
  * Gets how many of each book are in stock, by variation ID. A book Square has no count for is left out.
  * idsAtOnce: The most books Square takes in one request.
+ * limit: The most counts Square sends in one answer. Fewer trips to Square keeps this inside Netlify's 60 seconds.
  * IN_STOCK: Only copies that can be sold, not ones marked as damaged or on the way.
  * counts: Square counts each location separately, so they're added up.
  */
@@ -107,6 +108,7 @@ async function getStock(storeId: number, variationIds: string[]) {
           body: {
             catalog_object_ids: variationIds.slice(start, start + idsAtOnce),
             states: ["IN_STOCK"],
+            limit: 1000,
             cursor,
           },
         },

@@ -150,6 +150,7 @@ const booksMessage = ref("");
 
 /**
  * Copies the store's books from Square into our database. Runs by itself right after connecting, or from the button.
+ * 403: They aren't an owner anymore. Their role changed while the page was open.
  * 409: Square won't let the app in anymore. Checking the connection again makes the page ask the owner to connect.
  */
 async function getBooks() {
@@ -159,11 +160,12 @@ async function getBooks() {
     const { count } = await $fetch("/api/book-index", { method: "POST" });
     booksMessage.value = `Found ${count} ${count === 1 ? "book" : "books"} in Square.`;
   } catch (error) {
+    const { statusCode } = error as { statusCode?: number };
     booksMessage.value =
-      "Couldn't get your books from Square. Try again in a minute.";
-    if ((error as { statusCode?: number }).statusCode === 409) {
-      await checkAgain();
-    }
+      statusCode === 403
+        ? "You don't have access to this. Ask a store owner."
+        : "Couldn't get your books from Square. Try again in a minute.";
+    if (statusCode === 409) await checkAgain();
   } finally {
     gettingBooks.value = false;
   }
