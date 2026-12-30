@@ -20,9 +20,9 @@ export async function replaceBooks(storeId: number) {
     books.map((book) => book.squareVariationId),
   );
   await database.batch([
+    saveCheckTimes(storeId, checkedAt, startedAt),
     database.delete(bookIndex).where(eq(bookIndex.storeId, storeId)),
     ...saveBooks(storeId, books, stock),
-    saveCheckTimes(storeId, checkedAt, startedAt),
   ]);
   return books.length;
 }
@@ -34,6 +34,8 @@ export async function replaceBooks(storeId: number) {
  *   candle someone edited. They have no row, so deleting them does nothing.
  * recounted: Books whose stock count changed. A sale doesn't change the item itself, so this is a separate question.
  * stock: Asked for again by book, because Square only sends the locations that changed, and we need them all added up.
+ * stopIfBeaten: Two people can open Home at once. If someone else's check saved first, ours may be older, so it's thrown
+ *   away. Theirs is already saved, and anything it missed comes with the next check.
  */
 export async function updateBooks(storeId: number) {
   const startedAt = Date.now();
@@ -73,7 +75,8 @@ export async function updateBooks(storeId: number) {
     (book) => book.stock !== (stock.get(book.id) ?? 0),
   );
 
-  await database.batch([
+  const saving = database.batch([
+    stopIfBeaten(storeId, last.stockCheckedAt),
     saveCheckTimes(storeId, checkedAt, startedAt),
     database
       .delete(bookIndex)
@@ -96,7 +99,38 @@ export async function updateBooks(storeId: number) {
     ),
     ...saveBooks(storeId, books, stock),
   ]);
+  try {
+    await saving;
+  } catch (error) {
+    if (wasBeaten(error)) return true;
+    throw error;
+  }
   return items.length > 0 || newCounts.length > 0;
+}
+
+/**
+ * Goes first in a check's batch, and cancels the whole batch if another check or full pull saved since ours started.
+ * stockCheckedAt: The time we read when we started. Every save changes it, so a different one means someone was faster.
+ * for update: Makes a second save wait for the first, so they can't both think they're first.
+ * 1 / count(*): A batch only cancels on an error, so this divides by zero when the time doesn't match.
+ */
+function stopIfBeaten(storeId: number, stockCheckedAt: Date) {
+  return database.execute(sql`
+    select 1 / count(*) from (
+      select 1 from ${squareConnection}
+      where ${squareConnection.storeId} = ${storeId}
+        and ${squareConnection.stockCheckedAt} = ${stockCheckedAt.toISOString()}
+      for update
+    ) as unchanged
+  `);
+}
+
+/**
+ * Whether saving failed because of stopIfBeaten. 22012 is Postgres's code for dividing by zero.
+ */
+function wasBeaten(error: unknown) {
+  const { code, cause } = error as { code?: string; cause?: { code?: string } };
+  return (code ?? cause?.code) === "22012";
 }
 
 /**
