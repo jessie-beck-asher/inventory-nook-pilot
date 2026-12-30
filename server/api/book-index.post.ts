@@ -6,6 +6,7 @@ import { bookIndex } from "../database/schema";
  * Owner-only, because it has no rule in shared/settings.ts.
  * Everything is read from Square before anything is saved, so if Square fails partway, the old copy stays as it was.
  * batch: Deletes the old rows and adds the new ones together. If either fails, neither happens.
+ * stock: 0 when Square has no count for a book.
  * rowsAtOnce: How many books go in one insert, because Postgres limits how much one can hold.
  * count: How many books were found, for the page to show.
  */
@@ -19,7 +20,7 @@ export default defineEventHandler(async (event) => {
   const rows = books.map((book) => ({
     ...book,
     storeId,
-    stock: stock.get(book.squareVariationId) ?? null,
+    stock: stock.get(book.squareVariationId) ?? 0,
   }));
 
   const rowsAtOnce = 1000;

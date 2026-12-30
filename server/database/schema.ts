@@ -49,7 +49,7 @@ export const squareConnection = pgTable("square_connection", {
  * isbn: The barcode in Square.
  * sku: The store's own code. Empty if there isn't one.
  * priceCents: The price in cents, so $18.99 is 1899. Empty if the price gets typed in at the register.
- * stock: How many the store has. Empty if Square has no count for it.
+ * stock: How many the store has. 0 if Square has no count for it.
  * coverUrl: The address of the book's first picture in Square. Empty if there isn't one.
  * squareVersion: Square's number for this version of the item. It's a new one after every edit.
  */

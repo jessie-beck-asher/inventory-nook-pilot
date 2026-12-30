@@ -62,6 +62,9 @@
   --focus: #0b57a4; /* Keyboard focus ring, 3px with a 3px gap, everywhere except on top and the undo bar. */
   --scrim: rgba(39, 35, 37, 0.5); /* Behind an open dialog. */
 
+  /* Pictures */
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%23272325%22%3E%3Cpath d=%22M216.49%2C104.49l-80%2C80a12%2C12%2C0%2C0%2C1-17%2C0l-80-80a12%2C12%2C0%2C0%2C1%2C17-17L128%2C159l71.51-71.52a12%2C12%2C0%2C0%2C1%2C17%2C17Z%22/%3E%3C/svg%3E"); /* The arrow in a select, in ink. */
+
   /* Type sizes */
   --text-page: 2.125rem; /* Size of title-page. */
   --text-open: 1.4375rem; /* Size of title-open. */
