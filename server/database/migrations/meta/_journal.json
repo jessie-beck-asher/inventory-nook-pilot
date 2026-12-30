@@ -29,6 +29,13 @@
       "when": 1798488027302,
       "tag": "0003_create_square_connection",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798650602101,
+      "tag": "0004_create_book_index",
+      "breakpoints": true
     }
   ]
 }
