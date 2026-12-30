@@ -51,6 +51,13 @@
           Connect again
         </NuxtLink>
       </p>
+      <p
+        v-if="changesMessage && !checkError"
+        class="nook-notice nook-notice--attention"
+        role="status"
+      >
+        {{ changesMessage }}
+      </p>
       <div v-if="connection?.connected" class="nook-button-row">
         <button
           class="nook-button"
@@ -167,7 +174,33 @@ async function getBooks() {
   }
 }
 
+/**
+ * Looks for changes in Square after the page shows, then loads the list again if there were any. The saved list shows
+ * right away, so nobody waits for this.
+ * 409: The store isn't connected. Owners already get their own message about that.
+ */
+const changesMessage = ref("");
+async function checkForChanges() {
+  try {
+    const { changed } = await $fetch("/api/book-index/check", {
+      method: "POST",
+    });
+    if (changed) await refreshNuxtData("books");
+  } catch (error) {
+    changesMessage.value =
+      (error as { statusCode?: number }).statusCode === 409
+        ? "Square isn't connected right now. Ask a store owner to connect it again."
+        : "Couldn't check Square for changes, so this list might be out of date.";
+  }
+}
+
+/**
+ * Right after connecting, gets every book. Any other time, only looks for changes. An owner who never connected has
+ * nothing to check.
+ */
 onMounted(() => {
-  if (justConnected && connection.value?.connected) getBooks();
+  if (neverConnected.value) return;
+  if (justConnected) getBooks();
+  else checkForChanges();
 });
 </script>

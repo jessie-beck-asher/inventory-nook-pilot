@@ -29,11 +29,12 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - Boring and simple beats clever. If a file, layer or setting can't be explained in one sentence, simplify it.
 - Every new package needs a reason Jessie agrees with.
 - No shared helper until something is used in three places.
+- Only store what something uses today. Overwrite old values and delete what's gone: no history, no "might need it later" columns. The one planned exception is `item_changes`, for undo, which deletes itself after 90 days.
 - Plain names and a flat folder layout.
 - Comments go in one JSDoc-style block above the code, never inside it. Give each setting, column or parameter its own line, `name: what it does`. Only skip the obvious ones, like `name`.
 - The exception is `nuxt.config.ts`: it's a long, growing list, so each setting gets a one-line comment right above it.
 - Vue files go `<template>`, then `<script>`, then `<style>`. Lint enforces it.
-- The look lives in `app/assets/css`. `tokens.css` has every color, size and space, and `nook.css` has the shared parts (the `nook-` classes). Pages use those by name and never set a color of their own. Every page sits inside `NookScreen`, which draws the band, the menu and the title.
+- The look lives in `app/assets/css`. `tokens.css` has every color, and any size or space that's used in more than one place. A one-off size can stay in `nook.css`. `nook.css` also has the shared parts (the `nook-` classes). Pages use those by name and never set a color of their own. Every page sits inside `NookScreen`, which draws the band, the menu and the title.
 - Every Square call uses `callSquare` in `server/utils/square.ts`. It gets the store's token, renews it when needed, and logs only Square's error codes. Never call Square another way. Only getting and renewing tokens is separate, in `server/utils/square-tokens.ts`, because the weekly job in `netlify/functions` shares it and runs without Nuxt. When it throws 409, the store has to connect again; 502 means Square is slow or down. Pages show a different message for each.
 - Cleanup rules (title format, categories, variations, problem checks) are plain functions with no framework code, and have unit tests.
 - Nothing named after a store in the code. Store-specific rules live in the settings file. Categories are read from Square, never hardcoded.
