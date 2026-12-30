@@ -5,7 +5,7 @@
       <ol>
         <li>Enter your email and password, then press <strong>Sign in</strong>.</li>
         <li>You'll go to the page you were trying to open.</li>
-        <li>When you're done, press <strong>Sign out</strong> at the top of any page. Do this on any shared computer.</li>
+        <li>When you're done, press <strong>Sign out</strong> in the menu. Do this on any shared computer.</li>
       </ol>
       <h2 class="nook-title-section">If it doesn't work</h2>
       <ul>

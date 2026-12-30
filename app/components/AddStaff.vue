@@ -1,6 +1,6 @@
 <template>
   <section class="nook-section">
-    <h2 class="nook-title-section">Add someone</h2>
+    <h2 class="nook-title-section">Add team member</h2>
     <form class="nook-form" @submit.prevent="addPerson">
       <div class="nook-field">
         <label class="nook-field__label" for="new-name">Name</label>
@@ -35,7 +35,7 @@
         type="submit"
         :disabled="adding"
       >
-        {{ adding ? "Adding…" : "Add and email them" }}
+        {{ adding ? "Adding…" : "Add" }}
       </button>
     </form>
     <div role="status">

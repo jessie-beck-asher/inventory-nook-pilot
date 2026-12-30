@@ -63,15 +63,15 @@
   --scrim: rgba(39, 35, 37, 0.5); /* Behind an open dialog. */
 
   /* Pictures */
-  --select-caret: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%23272325%22%3E%3Cpath d=%22M216.49%2C104.49l-80%2C80a12%2C12%2C0%2C0%2C1-17%2C0l-80-80a12%2C12%2C0%2C0%2C1%2C17-17L128%2C159l71.51-71.52a12%2C12%2C0%2C0%2C1%2C17%2C17Z%22/%3E%3C/svg%3E"); /* The arrow in a select, in ink. */
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%23272325%22%3E%3Cpath d=%22M216.49%2C104.49l-80%2C80a12%2C12%2C0%2C0%2C1-17%2C0l-80-80a12%2C12%2C0%2C0%2C1%2C17-17L128%2C159l71.51-71.52a12%2C12%2C0%2C0%2C1%2C17%2C17Z%22/%3E%3C/svg%3E"); /* The arrow on a dropdown and on a staff row, in ink. */
   --cover-spine: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 1.5%, transparent 1.5% 5.5%, rgba(0, 0, 0, 0.28) 5.5% 6.6%, rgba(255, 255, 255, 0.18) 6.6% 7.6%, transparent 7.6%); /* The spine drawn over a cover. */
 
   /* Type sizes */
-  --text-page: 2.125rem; /* Size of title-page. */
+  --text-page: 1.5rem; /* Size of title-page. */
   --text-open: 1.4375rem; /* Size of title-open. */
-  --text-section: 1.25rem; /* Size of title-section. */
-  --text-body: 1rem; /* Size of body and title-book. */
-  --text-small: 0.9375rem; /* Size of small. */
+  --text-section: 1.0625rem; /* Size of title-section. */
+  --text-body: 0.875rem; /* Size of body and title-book. */
+  --text-small: 0.8125rem; /* Size of small. */
 
   /* Space */
   --space-1: 4px; /* Inside stickers; between a label and its field. */
@@ -93,10 +93,10 @@
   --ring: 3px; /* Ring in main around the book someone is pointing at or has open. It doesn't move and has no solid shadow. */
 
   /* Shadow */
-  --shadow-panel: 6px 6px 0 #272325; /* Only things that open on top: the open book panel, dialogs and menus. */
+  --shadow-panel: 6px 6px 0 #272325; /* Only the open book panel and dialogs. Menus just have an outline. */
 
   /* Sizes */
-  --control: 44px; /* Height of buttons, fields and steppers. Chips are 38px. */
+  --control: 36px; /* Height of buttons and fields. */
   --cover-width: 146px; /* Smallest width of a cover in the grid. People change it with the slider, 96 to 230. 104px on phones. */
   --cover-row: 44px; /* Width of a cover in a list. */
   --panel-width: 336px; /* The open book, beside the list. */
@@ -110,4 +110,19 @@
   --layer-bar: 5; /* The open book on small screens, and the bar for selected books. */
   --layer-menu: 6; /* Open menus. */
   --layer-undo: 9; /* Undo bar. */
+}
+
+/**
+ * Bigger text and buttons for small screens and anything used with a finger. The sizes above are for a mouse.
+ * pointer: coarse: Means a finger, so tablets get these too, however wide they are.
+ * text-body: iPhones zoom in on a field when its text is smaller than 16px, so it stays at 1rem here.
+ */
+@media (max-width: 47rem), (pointer: coarse) {
+  :root {
+    --text-page: 1.625rem;
+    --text-section: 1.25rem;
+    --text-body: 1rem;
+    --text-small: 0.9375rem;
+    --control: 44px;
+  }
 }
