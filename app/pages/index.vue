@@ -51,14 +51,8 @@
           Connect again
         </NuxtLink>
       </p>
-      <p v-else-if="justConnected && check" class="nook-notice" role="status">
-        Connected to {{ check.name || "Square" }}.
-      </p>
-      <div class="nook-empty">
-        <h2 class="nook-title-section">Your books will show up here</h2>
-        <p>We're still building this part.</p>
+      <div v-if="connection?.connected" class="nook-button-row">
         <button
-          v-if="connection?.connected"
           class="nook-button"
           type="button"
           :disabled="gettingBooks"
@@ -66,8 +60,9 @@
         >
           {{ gettingBooks ? "Getting your books..." : "Get books from Square" }}
         </button>
-        <p role="status">{{ booksMessage }}</p>
+        <span role="status">{{ booksMessage }}</span>
       </div>
+      <BookList />
     </template>
   </NookScreen>
 </template>
@@ -82,7 +77,7 @@ const user = useState<{ role: string } | null>("user");
 
 /**
  * What to say after a trip to Square. The words come from server/api/square/callback.get.ts.
- * justConnected: It worked, so the page says which store it's connected to, this once.
+ * justConnected: It worked, so the page gets the store's books right away.
  */
 const messages: Record<string, string> = {
   denied: "Square wasn't connected, because the request was denied.",
@@ -149,7 +144,7 @@ const gettingBooks = ref(false);
 const booksMessage = ref("");
 
 /**
- * Copies the store's books from Square into our database. Runs by itself right after connecting, or from the button.
+ * Copies the store's books from Square into our database, then loads the list again. Runs by itself right after connecting, or from the button.
  * 403: They aren't an owner anymore. Their role changed while the page was open.
  * 409: Square won't let the app in anymore. Checking the connection again makes the page ask the owner to connect.
  */
@@ -159,6 +154,7 @@ async function getBooks() {
   try {
     const { count } = await $fetch("/api/book-index", { method: "POST" });
     booksMessage.value = `Found ${count} ${count === 1 ? "book" : "books"} in Square.`;
+    await refreshNuxtData("books");
   } catch (error) {
     const { statusCode } = error as { statusCode?: number };
     booksMessage.value =

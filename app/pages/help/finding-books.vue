@@ -1,0 +1,20 @@
+<template>
+  <NookScreen title="Looking through your books">
+    <div class="nook-text">
+      <p>The home page shows every book in your store. Keep scrolling and more will load.</p>
+      <ul>
+        <li><strong>Covers or List:</strong> Covers shows big pictures. List also shows the ISBN and price. Inventory Nook remembers which one you picked on this device.</li>
+        <li><strong>Sort:</strong> pick <strong>Fewest on hand</strong> to put the books you're running out of first.</li>
+        <li><strong>Out of stock:</strong> press it to see only the books with none left. Press it again to see everything.</li>
+      </ul>
+      <h2 class="nook-title-section">If something looks out of date</h2>
+      <p>The list shows your books as they were the last time they came in from Square. A store owner can press <strong>Get books from Square</strong> on the home page to update it.</p>
+      <p>A book Square isn't counting shows as 0 on hand.</p>
+    </div>
+    <NuxtLink class="nook-link" to="/help">Back to Help</NuxtLink>
+  </NookScreen>
+</template>
+
+<script setup lang="ts">
+useHead({ title: "Looking through your books" });
+</script>

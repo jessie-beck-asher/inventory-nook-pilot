@@ -5,8 +5,7 @@
       <ol>
         <li>On the home page, press <strong>Connect your Square account</strong>.</li>
         <li>Sign in to Square if it asks, then press <strong>Allow</strong>.</li>
-        <li>You'll come back to the home page, and it'll say <strong>Connected to</strong> and your store's name.</li>
-        <li>Your books start coming in from Square by themselves. When it's done, the page says how many it found.</li>
+        <li>You'll come back to the home page, and your books start coming in from Square by themselves. When it's done, the page says how many it found.</li>
       </ol>
       <h2 class="nook-title-section">Getting your books again</h2>
       <p>On the home page, press <strong>Get books from Square</strong>. It replaces Inventory Nook's copy of your books with what's in Square right now. Nothing in Square changes.</p>
