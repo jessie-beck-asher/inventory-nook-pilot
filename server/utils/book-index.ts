@@ -238,10 +238,11 @@ async function getItems(storeId: number, since?: Date) {
 }
 
 /**
- * Gets how many of each book are in stock, by variation ID. A book Square has no count for is left out.
- * 1000: The most books Square takes in one request.
+ * Gets how many of each item are in stock, by variation ID. One Square has no count for is left out. Events use it too, for
+ * their seats left.
+ * 1000: The most items Square takes in one request.
  */
-async function getStock(storeId: number, variationIds: string[]) {
+export async function getStock(storeId: number, variationIds: string[]) {
   const stock = new Map<string, number>();
   for (let start = 0; start < variationIds.length; start += 1000) {
     const counts = await getCounts(storeId, {

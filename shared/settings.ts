@@ -15,6 +15,8 @@ export const settings = {
     { path: '/api/books', view: 'everyone', change: 'canEditItems' },
     // Only brings our copy up to date with Square, so anyone who can see the list can use it.
     { path: '/api/book-index/check', view: 'everyone', change: 'everyone' },
+    // Only reads for now, so nobody but owners can change anything here.
+    { path: '/api/events', view: 'everyone', change: 'owner' },
   ] as ApiRule[],
 
   // How many days a pick-a-password link works. Long enough that an email can sit unread for a bit.

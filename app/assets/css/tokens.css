@@ -90,7 +90,7 @@
 
   /* Type sizes */
   --text-page: 1.5rem; /* Size of title-page. */
-  --text-open: 1.4375rem; /* Size of title-open. */
+  --text-open: 1.4375rem; /* Size of title-open, and of Upcoming and Past on Events. */
   --text-section: 1.0625rem; /* Size of title-section. */
   --text-body: 0.875rem; /* Size of body and title-book. */
   --text-small: 0.8125rem; /* Size of small. */

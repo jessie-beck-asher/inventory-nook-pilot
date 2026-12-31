@@ -78,7 +78,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 
 - Access is through OAuth. Tokens are stored encrypted, renewed whenever they're more than 7 days old, with a weekly backup job on live (a standalone Netlify function).
 - The app polls Square; no webhooks yet. Ask only for what changed since the last check, including deletions.
-- Book club nights are items with `product_type` EVENT, created in Square (the API can't create them). Stock count = seats left. Total seats = tickets sold + seats left.
+- Book club nights are items with `product_type` EVENT, created in Square (the API can't create them). Stock count = seats left. Tickets sold = sales in the stock history, not orders. Total seats = tickets sold + seats left. The date is in `item_data.event`, which Square's docs don't list.
 - Shipping weight isn't in the API. Online-store visibility is read-only.
 - Image alt text is the image's `caption` field.
 
