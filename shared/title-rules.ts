@@ -52,7 +52,8 @@ export function writeTitle(book: TitleParts, format: TitleFormat) {
  * If nothing is left for the title, the whole thing is the title.
  * take: Looks from the end of the title to the start, and takes out what it can use. If there are two different ones of a
  *   kind, like "(Special Edition) (Signed)", only the last is taken and the other stays in the title. Going from the end
- *   means a title that's already right doesn't get its parts swapped around.
+ *   means a title that's already right doesn't get its parts swapped around. If the store doesn't use that part, all of
+ *   them come out, or the ones left would come out the next time.
  */
 export function readTitle(squareTitle: string, format: TitleFormat): TitleParts {
   const book: TitleParts = {
@@ -66,17 +67,20 @@ export function readTitle(squareTitle: string, format: TitleFormat): TitleParts 
 
   function take(search: RegExp, read: (words: string) => Partial<TitleParts>) {
     for (const found of [...rest.matchAll(search)].reverse()) {
-      const [part] = Object.entries(read(tidy(found[1] ?? found[0])));
+      const [part] = Object.entries(read(tidy(found[1] ?? found[2] ?? found[0])));
       if (!part) continue;
       const [key, value] = part as [PartKey, string];
-      if (book[key] && book[key] !== value) continue;
+      const isUsed = format.some((part) => part.key === key);
+      if (isUsed && book[key] && book[key] !== value) continue;
       book[key] = value;
       rest = `${rest.slice(0, found.index)} ${rest.slice(found.index + found[0].length)}`;
     }
   }
 
-  take(/[([]([^()[\]]+)[)\]]/g, readExtra);
-  take(/(?<= )[-–—] ([^()[\]]+?)(?= [-–—([]| by |\s*$)/gi, readExtra);
+  take(
+    /[([]([^()[\]]+)[)\]]|(?<= )[-–—] ([^()[\]]+?)(?= [-–—([]| by |\s*$)/gi,
+    readExtra,
+  );
   take(find(`\\b(?:(?:${SPECIAL}) )+edition\\b`), readExtra);
   take(
     find(
@@ -92,11 +96,11 @@ export function readTitle(squareTitle: string, format: TitleFormat): TitleParts 
 
   rest = tidy(rest);
   const dash = format.some(({ key, look }) => key === "author" && look === "dash");
-  const lower = rest.toLowerCase();
-  for (const before of dash ? [" by ", " - "] : [" by "]) {
-    const start = lower.lastIndexOf(before);
-    const author =
-      start === -1 ? null : readAuthorName(rest.slice(start + before.length));
+  for (const before of dash ? [/ by(?= )/gi, / -(?= )/g] : [/ by(?= )/gi]) {
+    const last = [...rest.matchAll(before)].at(-1);
+    if (!last) continue;
+    const start = last.index;
+    const author = readAuthorName(tidy(rest.slice(start + last[0].length)));
     if (!author) continue;
     book.author = author;
     rest = tidy(rest.slice(0, start));

@@ -236,6 +236,7 @@ async function save() {
 
 /**
  * The part being dragged, with a mouse or a finger. The book's own title can't be, because it always goes first. The others stay put until it's dropped, so nothing jumps around.
+ * key: Which part it is.
  * from: Where the part was in the title.
  * to: Where it lands if it's dropped now.
  * startX, startY: Where the pointer was when it picked the part up.
@@ -244,6 +245,7 @@ async function save() {
  * moved: It has been dragged far enough to count. A plain click, or a shaky one, doesn't lift anything.
  */
 const drag = ref<{
+  key: PartKey;
   from: number;
   to: number;
   startX: number;
@@ -277,6 +279,7 @@ function pickUp(event: PointerEvent, index: number) {
   if (event.button !== 0 || index === 0 || chosen.value.length < 3) return;
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   drag.value = {
+    key: chosen.value[index]!.key,
     from: index,
     to: index,
     startX: event.clientX,
@@ -319,12 +322,16 @@ function carry(event: PointerEvent) {
 }
 
 /**
- * Puts the dragged part in its new place.
+ * Puts the dragged part in its new place. If it was removed while it was being dragged, there's nothing to put back.
  */
 function drop() {
   if (!drag.value) return;
-  const [part] = chosen.value.splice(drag.value.from, 1);
-  chosen.value.splice(drag.value.to, 0, part!);
+  const { key, to } = drag.value;
+  const part = chosen.value.find((part) => part.key === key);
+  if (part) {
+    chosen.value.splice(chosen.value.indexOf(part), 1);
+    chosen.value.splice(to, 0, part);
+  }
   drag.value = null;
 }
 </script>

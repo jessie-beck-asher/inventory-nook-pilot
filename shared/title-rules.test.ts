@@ -49,6 +49,7 @@ describe("suggestTitle", () => {
     ["moon bakery by ana reed", "Moon Bakery by Ana Reed"],
     ["Moon Bakery by REED, ANA", "Moon Bakery by Ana Reed"],
     ["Moon Bakery by TJ REED", "Moon Bakery by TJ Reed"],
+    ["İİİİ Moon by REED, ANA", "İİİİ Moon by Ana Reed"],
     ["Moon Bakery by A.J. REED", "Moon Bakery by A.J. Reed"],
     ["Moon Bakery By Ana Reed (MASS MARKET PAPERBACK)", "Moon Bakery by Ana Reed (Paperback)"],
     ["Moon Bakery Paperback by Ana Reed", "Moon Bakery by Ana Reed (Paperback)"],
@@ -91,10 +92,16 @@ describe("suggestTitle", () => {
   });
 
   it("never changes a title that's already right, in any format a store can build", () => {
-    const start = "Moon Bakery (Special Edition) by Ana Reed (Moon Duet #2) (Hardcover)";
-    for (const format of everyFormat()) {
-      const title = suggestTitle(start, format);
-      expect(suggestTitle(title, format)).toBe(title);
+    for (const start of [
+      "Moon Bakery (Special Edition) by Ana Reed (Moon Duet #2) (Hardcover)",
+      "Moon Bakery (Special Edition) (Signed) by Ana Reed",
+      "Moon Bakery - Special Edition (Signed) by Ana Reed (Hardcover) (Paperback)",
+      "Moon Bakery (Moon Duet #2) (Sun Saga #1) by Ana Reed",
+    ]) {
+      for (const format of everyFormat()) {
+        const title = suggestTitle(start, format);
+        expect(suggestTitle(title, format)).toBe(title);
+      }
     }
   });
 

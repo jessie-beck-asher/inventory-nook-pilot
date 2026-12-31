@@ -9,6 +9,9 @@
     >
       Square isn't connected right now. A store owner can connect it from Home.
     </p>
+    <p v-else-if="error?.statusCode === 403" class="nook-notice" role="alert">
+      You don't have access to this. Ask a store owner.
+    </p>
     <p v-else-if="error?.statusCode === 404" class="nook-notice" role="alert">
       This book isn't in Square anymore, or it was archived there.
     </p>
@@ -45,6 +48,7 @@
             <button
               class="nook-button nook-button--small"
               type="button"
+              :disabled="saving"
               @click="edit(book.suggestedTitle)"
             >
               Edit first
@@ -69,13 +73,14 @@
                 class="nook-link"
                 type="button"
                 aria-label="Edit title"
+                :disabled="saving"
                 @click="edit(book.title)"
               >
                 Edit
               </button>
             </dt>
             <dd>
-              <form v-if="editing" class="edit" @submit.prevent="save(newTitle)">
+              <form v-if="editing" class="edit" @submit.prevent="save(newTitle, openedWith)">
                 <input
                   ref="titleBox"
                   v-model="newTitle"
@@ -83,6 +88,7 @@
                   aria-label="Title"
                   required
                   maxlength="512"
+                  :readonly="saving"
                   @keydown.esc.prevent="stopEditing"
                 >
                 <div class="nook-button-row">
@@ -96,6 +102,7 @@
                   <button
                     class="nook-button"
                     type="button"
+                    :disabled="saving"
                     @click="stopEditing"
                   >
                     Cancel
@@ -206,11 +213,14 @@ useHead({ title: () => book.value?.title ?? "Book details" });
  * newTitle: What's in the box.
  * startedWith: What was in the box when it opened: the book's title, or the suggestion. If it's still the same, there's
  *   nothing to lose.
+ * openedWith: The book's title when the box opened. Saving checks Square against this one, so a newer title is never saved
+ *   over by someone who hasn't seen it.
  * nextTick: Waits until the box is on the page, so the keyboard can go to it.
  */
 const editing = ref(false);
 const newTitle = ref("");
 const startedWith = ref("");
+const openedWith = ref("");
 const hasChanges = computed(
   () => editing.value && newTitle.value.trim() !== startedWith.value,
 );
@@ -219,6 +229,7 @@ const editButton = useTemplateRef<HTMLButtonElement>("editButton");
 async function edit(title: string) {
   newTitle.value = title;
   startedWith.value = title;
+  openedWith.value = book.value?.title ?? "";
   saveError.value = "";
   editing.value = true;
   await nextTick();
@@ -229,6 +240,7 @@ async function edit(title: string) {
  * Closes the box without saving. If they changed something, it asks first.
  */
 async function stopEditing() {
+  if (saving.value) return;
   if (!(await canLeave())) return;
   editing.value = false;
   await nextTick();
@@ -270,16 +282,16 @@ onMounted(() => {
 const saving = ref(false);
 const saveError = ref("");
 const undoTitle = ref("");
+const noAccess = "You don't have access to this. Ask a store owner.";
 
 /**
  * Saves a title to Square, then reads the book again, so the page always shows what's really there.
- * from: The title on the page. If Square has a different one by now, the server doesn't save over it (412).
+ * from: The title they were looking at. If Square has a different one by now, the server doesn't save over it (412).
  * undoTitle: The title from before, for the Undo bar. Undo saves that one, the same way.
  * Last message: It may still have saved, for example if Square was slow to answer.
  */
-async function save(title: string) {
-  if (!book.value || saving.value) return;
-  const from = book.value.title;
+async function save(title: string, from = book.value?.title) {
+  if (!from || saving.value) return;
   saveError.value = "";
   if (title.trim() === from) {
     editing.value = false;
@@ -293,10 +305,15 @@ async function save(title: string) {
   } catch (caught) {
     undoTitle.value = "";
     const { statusCode } = caught as { statusCode?: number };
-    saveError.value =
-      statusCode === 412
-        ? "This title was just changed in Square, so we didn't save over it. The page shows the new one now."
-        : "Couldn't confirm that it saved. The page shows what's in Square now.";
+    const whereToLook = editing.value
+      ? "Press Cancel to see what's in Square now."
+      : "The page shows what's in Square now.";
+    if (statusCode === 403) saveError.value = noAccess;
+    else if (statusCode === 412) {
+      saveError.value = `This title was just changed in Square, so we didn't save over it. ${whereToLook}`;
+    } else {
+      saveError.value = `Couldn't confirm that it saved. ${whereToLook}`;
+    }
   } finally {
     await refresh();
     saving.value = false;
@@ -314,8 +331,12 @@ async function keepTitle(keep: boolean) {
       method: keep ? "PUT" : "DELETE",
     });
     await refresh();
-  } catch {
-    saveError.value = "That didn't work. Try again in a minute.";
+  } catch (caught) {
+    const { statusCode } = caught as { statusCode?: number };
+    saveError.value =
+      statusCode === 403
+        ? noAccess
+        : "That didn't work. Try again in a minute.";
   } finally {
     saving.value = false;
   }
