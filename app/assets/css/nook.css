@@ -382,7 +382,7 @@ body {
 .nook-input {
   width: 100%;
   min-height: var(--control);
-  padding: 5px 16px;
+  padding: 5px var(--space-4);
   border: var(--outline) solid var(--edge);
   border-radius: var(--radius-round);
   background: var(--page);
@@ -511,7 +511,7 @@ body {
 }
 
 .nook-search .nook-input:placeholder-shown {
-  padding-right: 16px;
+  padding-right: var(--space-4);
 }
 
 .nook-search .nook-input::placeholder {
@@ -572,7 +572,7 @@ body {
 
 .nook-pick button {
   height: calc(var(--control) - 2 * var(--outline));
-  padding: 0 16px;
+  padding: 0 var(--space-4);
   border: 0;
   background: none;
   color: inherit;
@@ -665,8 +665,8 @@ body {
 
 .nook-sticker {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: var(--space-2);
+  bottom: var(--space-2);
 }
 
 .nook-status {
