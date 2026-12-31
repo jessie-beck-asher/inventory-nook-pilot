@@ -4,38 +4,34 @@
  */
 
 /**
- * The font, DINish. Free to use, see app/assets/fonts/DINish-LICENSE.txt.
- * DINish-latin: Everyday letters, numbers and punctuation.
- * DINish-extra: Letters for names like Łukasz. The browser only downloads it when a page has one.
+ * The font, Figtree. The closest free one to Proxima Nova. Free to use, see app/assets/fonts/Figtree-LICENSE.txt.
+ * Figtree-latin: Everyday letters, numbers and punctuation.
+ * Figtree-extra: Letters for names like Łukasz. The browser only downloads it when a page has one.
  * unicode-range: Which characters each file holds.
  * swap: Shows the text in a backup font until this one arrives, instead of leaving it blank.
  */
 @font-face {
-  font-family: "DINish";
-  src: url("../fonts/DINish-latin.woff2") format("woff2");
+  font-family: "Figtree";
+  src: url("../fonts/Figtree-latin.woff2") format("woff2");
   font-weight: 300 900;
   font-style: normal;
   font-display: swap;
   unicode-range:
-    U+0, U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC,
-    U+300-301, U+303-304, U+308, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026,
-    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+    U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301,
+    U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A,
+    U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 
 @font-face {
-  font-family: "DINish";
-  src: url("../fonts/DINish-extra.woff2") format("woff2");
+  font-family: "Figtree";
+  src: url("../fonts/Figtree-extra.woff2") format("woff2");
   font-weight: 300 900;
   font-style: normal;
   font-display: swap;
   unicode-range:
-    U+100-130, U+132-137, U+139-13E, U+141-148, U+14A-151, U+154-17E, U+192, U+19A, U+19F,
-    U+1CD-1D4, U+1E6-1ED, U+1F0, U+1F4-1F5, U+218-21B, U+237, U+23D, U+275, U+2C7, U+2D8-2D9,
-    U+2DB, U+2DD, U+302, U+306-307, U+30A-30C, U+312, U+326-328, U+391, U+3B1, U+4AE-4AF,
-    U+4E8-4E9, U+1E0C-1E0D, U+1E24-1E25, U+1E30-1E31, U+1E36-1E37, U+1E3E-1E3F, U+1E54-1E55,
-    U+1E5A-1E5B, U+1E62-1E63, U+1E6C-1E6D, U+1E80-1E85, U+1E92-1E93, U+1E9E, U+1EA0-1EA1,
-    U+1EB8-1EB9, U+1ECA-1ECD, U+1EE4-1EE5, U+1EF2-1EF5, U+2010, U+2020-2021, U+2030, U+2070,
-    U+2074-2079, U+25CC, U+2E17, U+FB01-FB02;
+    U+100-113, U+116-127, U+12A-12B, U+12E-130, U+132-137, U+139-13E, U+141-148, U+14A-14D,
+    U+150-151, U+154-161, U+164-165, U+16A-17E, U+1CD-1CE, U+218-21B, U+237, U+2C7, U+2DD,
+    U+302, U+306-307, U+30A-30C, U+326-328, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20B9;
 }
 
 /**
@@ -56,7 +52,7 @@
 }
 
 :root {
-  --font-sans: "DINish", "DIN Alternate", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Figtree", "Segoe UI", system-ui, sans-serif;
 
   /* Colors */
   --top: light-dark(#f3dbe3, #47202f); /* Set by the store. The band across the top of every screen. */
@@ -69,10 +65,11 @@
   --panel: light-dark(#f6f2f4, #2a2427); /* Read-only fields, plain notices and rows under the pointer. Text on it: ink, ink-soft, main, low, problem, good. */
   --ink: light-dark(#272325, #f1e9ec); /* Main text, chips that are on, and the undo bar. */
   --ink-soft: light-dark(#5e5659, #bfb3b8); /* Authors and help text. Reads on page, panel and main-tint. */
-  --edge: light-dark(#272325, #b5a7ad); /* Outline of anything a person can click, type in or pick up. */
-  --line: light-dark(#d6cccf, #453c40); /* Thin rule between rows. Decoration only. */
+  --edge: light-dark(#8a8085, #8f8389); /* Outline of anything a person can click, type in or pick up. Dark enough to see on page. */
+  --line: light-dark(#d6cccf, #453c40); /* Thin rule between rows and around event tiles. Decoration only. */
+  --cover-line: light-dark(rgba(39, 35, 37, 0.15), rgba(255, 255, 255, 0.18)); /* Thin line around a cover, so a white one doesn't blend into the page. */
   --mint: light-dark(#c3e6de, #2f6656); /* On, yes, more. A switch that is on, and the stepper under the pointer. Text on it: ink. */
-  --butter: light-dark(#ffe08a, #5c4700); /* Look here. The Low sticker, attention notices and chips under the pointer. Text on it: ink, low. */
+  --butter: light-dark(#ffe08a, #7a5f00); /* Look here. The Low sticker, attention notices and chips under the pointer. Text on it: ink, low. */
   --sky: light-dark(#cfdcf5, #2f4268); /* One of four fields a cover can sit on in the open book. Text on it: ink. */
   --low: light-dark(#874a00, #f0b45c); /* The word Low, in text. Reads on page, panel, main-tint and butter. */
   --problem: light-dark(#a02114, #ff9d8e); /* Out of stock, errors and delete. Reads on page, panel, main-tint and problem-tint. */
@@ -86,7 +83,6 @@
   --search-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Cpath d=%22M232.49%2C215.51%2C185%2C168a92.12%2C92.12%2C0%2C1%2C0-17%2C17l47.53%2C47.54a12%2C12%2C0%2C0%2C0%2C17-17ZM44%2C112a68%2C68%2C0%2C1%2C1%2C68%2C68A68.07%2C68.07%2C0%2C0%2C1%2C44%2C112Z%22/%3E%3C/svg%3E"); /* The magnifying glass in the search box. */
   --moon-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E"); /* The button that switches to dark mode. */
   --sun-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); /* The button that switches to light mode. */
-  --cover-spine: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 1.5%, transparent 1.5% 5.5%, rgba(0, 0, 0, 0.28) 5.5% 6.6%, rgba(255, 255, 255, 0.18) 6.6% 7.6%, transparent 7.6%); /* The spine drawn over a cover. */
 
   /* Type sizes */
   --text-page: 1.5rem; /* Size of title-page. */
@@ -103,19 +99,16 @@
   --space-5: 24px; /* Side padding of desktop screens; between covers. */
   --space-6: 36px; /* Between the list and the open book; between sections. */
 
-  /* Corners */
-  --radius: 8px; /* Buttons, fields, menus, notices and the page edge of a cover. */
-  --radius-small: 4px; /* Checkboxes and stickers. */
-  --radius-large: 12px; /* The open book and dialogs. */
-  --radius-round: 99px; /* Chips and switches. */
+  /* Corners. Things people press or type in are round. Things that hold something are square. */
+  --radius: 2px; /* Tiles, menus, notices and dialogs. Covers have none at all. */
+  --radius-round: 99px; /* Buttons, fields, the menu tab, labels and switches. */
 
   /* Outlines */
-  --outline: 2px; /* Thickness of every edge outline. */
-  --outline-cover: 2px; /* Thickness of the outline around a cover. */
-  --ring: 3px; /* Ring in main around the book someone is pointing at or has open. It doesn't move and has no solid shadow. */
+  --outline: 1px; /* Thickness of every edge outline. */
+  --ring: 2px; /* Ring in main around the book someone is pointing at or has open. It doesn't move and has no solid shadow. */
 
   /* Shadow */
-  --shadow-panel: 6px 6px 0 light-dark(#272325, #000000); /* Only the open book panel and dialogs. Menus just have an outline. */
+  --shadow-panel: 0 8px 30px rgba(0, 0, 0, 0.25); /* Only the open book panel and dialogs. Menus just have an outline. */
 
   /* Sizes */
   --control: 36px; /* Height of buttons and fields. */

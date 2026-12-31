@@ -33,15 +33,7 @@
         <div class="facts">
           <p class="sold">
             {{ ticketsSold(event) }}
-            <span
-              class="nook-status"
-              :class="{
-                'nook-status--out': noneLeft(event),
-                'nook-status--strong': noneLeft(event) && !event.isPast,
-              }"
-            >
-              {{ seatsLeft(event) }}
-            </span>
+            <EventStatus :event="event" :past="event.isPast" />
           </p>
           <p>
             {{ eventTime(event) }}<template v-if="endTime"> to {{ endTime }}</template>
@@ -153,11 +145,7 @@ function day(date: string) {
   align-items: center;
   gap: var(--space-1) var(--space-3);
   font-size: var(--text-open);
-  font-weight: 800;
-}
-
-.sold .nook-status {
-  font-size: var(--text-body);
+  font-weight: 700;
 }
 
 .description {

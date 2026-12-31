@@ -28,7 +28,7 @@ export function ticketsSold(event: { sold: number; total: number | null }) {
 }
 
 /**
- * Seats left. Tiles use it for their sticker, which only shows when there are none left.
+ * Seats left, for the label in EventStatus.
  * null: Square isn't counting seats, so there's nothing to say.
  * Oversold: Square's count goes below zero when more tickets are sold than there are seats.
  */
@@ -36,11 +36,4 @@ export function seatsLeft(event: { left: number | null }) {
   if (event.left === null) return "";
   if (event.left < 0) return "Oversold";
   return event.left === 0 ? "Sold out" : `${event.left} left`;
-}
-
-/**
- * Whether an event is sold out or oversold. Not when Square isn't counting seats, because then nobody knows.
- */
-export function noneLeft(event: { left: number | null }) {
-  return event.left !== null && event.left <= 0;
 }

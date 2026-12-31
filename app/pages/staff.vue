@@ -228,7 +228,7 @@ async function removePerson() {
   width: var(--control);
   height: var(--control);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-round);
   background: none;
   color: inherit;
   cursor: pointer;

@@ -4,9 +4,11 @@
       <p><strong>Events</strong> in the menu shows every book club and event you've made in Square. Upcoming ones are first, then past ones.</p>
       <ul>
         <li><strong>1 of 10 sold:</strong> 1 ticket is sold, out of 10 seats.</li>
-        <li><strong>Sold out:</strong> there are no seats left.</li>
-        <li><strong>Oversold:</strong> more tickets were sold than there are seats.</li>
-        <li><strong>Tiles or List:</strong> Tiles shows big pictures. List also shows how many seats are left. Inventory Nook remembers which one you picked on this device.</li>
+        <li><strong>6 left</strong> (green): there are still seats.</li>
+        <li><strong>Sold out</strong> (yellow): there are no seats left.</li>
+        <li><strong>Oversold</strong> (red): more tickets were sold than there are seats.</li>
+        <li><strong>A gray label:</strong> the event is over.</li>
+        <li><strong>Tiles or List:</strong> both show the same events. List fits more on the screen and has pictures. Inventory Nook remembers which one you picked on this device.</li>
       </ul>
       <h2 class="nook-title-section">See who bought tickets</h2>
       <ol>
