@@ -107,9 +107,39 @@ body {
 }
 
 /**
+ * A small picture in the color of the text around it, so it works in light and dark mode.
+ * mask: Cuts the color into the shape of the icon.
+ */
+.nook-icon {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.nook-icon--caret {
+  --icon: var(--select-caret);
+}
+
+.nook-icon--search {
+  --icon: var(--search-icon);
+}
+
+.nook-icon--moon {
+  --icon: var(--moon-icon);
+}
+
+.nook-icon--sun {
+  --icon: var(--sun-icon);
+}
+
+/**
  * The band across the top, in the store's color.
  * nook-nav: The app's name on the left, the menu on the right.
  * nook-nav__menu: The links and Sign out. On phones it's a panel that opens from nook-nav__open, the menu button.
+ * nook-mode: The light and dark mode button. Only an icon, except in the phone menu, where it has its name too.
  * nook-bars: The three lines on the menu button. The top and bottom lines are borders, the middle one is the background.
  * aria-current: The page someone is on. It shows as a white tab.
  * nook-top__title: The page's title, centered. --in-menu is hidden on wide screens, because the menu already says it.
@@ -198,6 +228,16 @@ body {
   display: none;
 }
 
+.nook-nav .nook-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nook-mode__name {
+  display: none;
+}
+
 .nook-bars {
   width: 20px;
   height: 14px;
@@ -271,7 +311,7 @@ body {
 
 .nook-button--main {
   background: var(--main);
-  color: var(--page);
+  color: var(--on-main);
 }
 
 .nook-button--main:hover {
@@ -446,8 +486,16 @@ body {
 .nook-search .nook-input {
   min-height: 44px;
   padding-inline: 42px 70px;
-  background: var(--page) var(--search-icon) left 13px center / 20px no-repeat;
   appearance: none;
+}
+
+.nook-search .nook-icon {
+  position: absolute;
+  inset: 0 auto 0 15px;
+  width: 20px;
+  height: 20px;
+  margin-block: auto;
+  pointer-events: none;
 }
 
 .nook-search .nook-input::-webkit-search-cancel-button {
@@ -485,16 +533,23 @@ body {
 }
 
 .nook-choice .nook-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   width: 10rem;
-  padding-right: 36px;
-  background: var(--page) var(--select-caret) right 12px center / 14px no-repeat;
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .nook-choice .nook-input:hover {
-  background-color: var(--butter);
+  background: var(--butter);
+}
+
+.nook-choice .nook-icon {
+  width: 14px;
+  height: 14px;
 }
 
 .nook-bar .nook-pick {
@@ -927,6 +982,10 @@ body {
   .nook-nav__menu :is(a, button) {
     width: 100%;
     padding: 9px var(--space-3);
+  }
+
+  .nook-nav__menu .nook-mode__name {
+    display: inline;
   }
 
   .nook-nav__menu :is(a, button):hover {

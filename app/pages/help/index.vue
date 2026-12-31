@@ -3,6 +3,7 @@
     <ul class="nook-queue">
       <li><NuxtLink class="nook-title-book" to="/help/getting-help">Getting help</NuxtLink></li>
       <li><NuxtLink class="nook-title-book" to="/help/signing-in">Signing in and out</NuxtLink></li>
+      <li><NuxtLink class="nook-title-book" to="/help/light-and-dark">Light and dark mode</NuxtLink></li>
       <li><NuxtLink class="nook-title-book" to="/help/finding-books">Looking through your books</NuxtLink></li>
       <li><NuxtLink class="nook-title-book" to="/help/connecting-square">Connecting Square</NuxtLink></li>
       <li><NuxtLink class="nook-title-book" to="/help/adding-staff">Adding someone</NuxtLink></li>

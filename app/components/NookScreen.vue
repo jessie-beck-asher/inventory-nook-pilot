@@ -4,6 +4,7 @@
       <div class="nook-top__inner">
         <div v-if="signedOut" class="nook-nav">
           <p class="nook-nav__name">Inventory Nook</p>
+          <NookMode />
         </div>
         <nav v-else class="nook-nav" aria-label="Main">
           <p class="nook-nav__name">Inventory Nook</p>
@@ -27,6 +28,7 @@
               </li>
             </ul>
             <button type="button" @click="signOut">Sign out</button>
+            <NookMode />
           </div>
         </nav>
         <div

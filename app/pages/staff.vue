@@ -27,7 +27,9 @@
               type="button"
               :aria-label="`More for ${person.name}`"
               :popovertarget="`menu-${person.id}`"
-            />
+            >
+              <span class="nook-icon nook-icon--caret" />
+            </button>
             <ul
               :id="`menu-${person.id}`"
               class="nook-menu"
@@ -221,16 +223,19 @@ async function removePerson() {
 }
 
 .person__caret {
+  display: grid;
+  place-items: center;
   width: var(--control);
   height: var(--control);
   border: 0;
   border-radius: var(--radius);
-  background: var(--select-caret) center / 18px no-repeat;
+  background: none;
+  color: inherit;
   cursor: pointer;
 }
 
 .person__caret:hover {
-  background-color: var(--panel);
+  background: var(--panel);
 }
 
 .person .nook-line {

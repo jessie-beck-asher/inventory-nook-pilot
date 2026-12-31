@@ -1,5 +1,6 @@
 <template>
   <form class="nook-search" role="search" @submit.prevent="finish">
+    <span class="nook-icon nook-icon--search" />
     <input
       ref="box"
       v-model="typed"

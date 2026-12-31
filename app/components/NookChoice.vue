@@ -9,6 +9,7 @@
       :aria-labelledby="`${id}-label ${id}-button`"
     >
       {{ options.find((option) => option.value === chosen)?.name }}
+      <span class="nook-icon nook-icon--caret" />
     </button>
     <ul :id="`${id}-menu`" class="nook-menu" popover @beforetoggle="placeMenu">
       <li v-for="option in options" :key="option.value">
