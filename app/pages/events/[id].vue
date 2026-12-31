@@ -13,11 +13,18 @@
       This event isn't in Square anymore.
     </p>
     <p v-else-if="error" class="nook-notice nook-notice--problem" role="alert">
-      Couldn't get this event from Square. Wait a minute, then reload the page.
+      Couldn't get this event from Square. We'll try again in a minute.
     </p>
     <p v-else-if="!event" role="status">Getting this event from Square...</p>
 
     <template v-else>
+      <p
+        v-if="outOfDate"
+        class="nook-notice nook-notice--attention"
+        role="status"
+      >
+        Couldn't check Square just now, so this might be out of date.
+      </p>
       <div class="details">
         <BookCover
           :book="{ coverUrl: event.pictureUrl, stock: null }"
@@ -77,10 +84,10 @@
  * One event: its details, then who bought tickets. Straight from Square, so names and emails are never saved.
  * Loads in the browser after the page shows, so a slow answer can't hold up the page.
  */
-const { data: event, error } = useFetch(`/api/events/${useRoute().params.id}`, {
-  lazy: true,
-  server: false,
-});
+const { id } = useRoute().params;
+const load = () => $fetch(`/api/events/${id}`);
+const event = ref<Awaited<ReturnType<typeof load>>>();
+const { error, outOfDate } = useEventData(event, load);
 useHead({ title: () => event.value?.name ?? "Event" });
 
 /**

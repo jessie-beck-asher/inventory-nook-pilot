@@ -8,10 +8,17 @@
       Square isn't connected right now. A store owner can connect it from Home.
     </p>
     <p v-else-if="error" class="nook-notice nook-notice--problem" role="alert">
-      Couldn't get your events from Square. Wait a minute, then reload the page.
+      Couldn't get your events from Square. We'll try again in a minute.
     </p>
     <p v-else-if="!events" role="status">Getting your events from Square...</p>
     <template v-else>
+      <p
+        v-if="outOfDate"
+        class="nook-notice nook-notice--attention"
+        role="status"
+      >
+        Couldn't check Square just now, so this might be out of date.
+      </p>
       <div class="nook-bar">
         <p>{{ count }} {{ count === 1 ? "event" : "events" }}</p>
         <div class="nook-pick" role="group" aria-label="Show as">
@@ -87,11 +94,15 @@ useHead({ title: "Events" });
 
 /**
  * The store's events, straight from Square. Loads in the browser after the page shows, so a slow answer can't hold up the page.
+ * useState: Remembers the list while the app is open, so coming back to this page shows it right away.
+ * id: Each person has their own, so if someone else signs in on this browser, they never see the last person's list.
  */
-const { data: events, error } = useFetch("/api/events", {
-  lazy: true,
-  server: false,
-});
+const user = useState<{ id: string } | null>("user");
+const load = () => $fetch("/api/events");
+const events = useState<Awaited<ReturnType<typeof load>> | undefined>(
+  `events-${user.value?.id}`,
+);
+const { error, outOfDate } = useEventData(events, load);
 
 /**
  * view: Remembered in a cookie for a year, separately from the one on Books.

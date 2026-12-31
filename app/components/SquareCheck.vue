@@ -28,14 +28,11 @@ const canConnect = ref(false);
 /**
  * Asks the server to look for changes in Square, and has the page load again if there were any. What's already on the
  * page stays there while it checks.
- * triedAt: When the last check started, whether it worked or not.
  * 409: The store isn't connected.
  */
-let triedAt = 0;
 async function checkForChanges() {
   if (checking.value) return;
   checking.value = true;
-  triedAt = Date.now();
   try {
     const { changed } = await $fetch("/api/book-index/check", {
       method: "POST",
@@ -63,25 +60,9 @@ async function checkForChanges() {
 
 /**
  * When to check: as soon as the page shows, every hour while it's open, and when someone comes back to it.
- * hidden: The page is in a tab nobody is looking at. The hourly check skips it, and coming back checks instead.
- * comeBack: Waits at least a minute between checks, so switching back and forth doesn't ask Square every time.
- * visibilitychange, focus: Coming back from another tab, and from another window.
+ * wait: At least a minute between checks when someone comes back.
  */
 const minute = 60 * 1000;
-function comeBack() {
-  if (!document.hidden && Date.now() - triedAt >= minute) checkForChanges();
-}
-onMounted(() => {
-  checkForChanges();
-  const hourly = setInterval(() => {
-    if (!document.hidden) checkForChanges();
-  }, 60 * minute);
-  document.addEventListener("visibilitychange", comeBack);
-  window.addEventListener("focus", comeBack);
-  onScopeDispose(() => {
-    clearInterval(hourly);
-    document.removeEventListener("visibilitychange", comeBack);
-    window.removeEventListener("focus", comeBack);
-  });
-});
+onMounted(checkForChanges);
+useKeepFresh(checkForChanges, { every: 60 * minute, wait: minute });
 </script>
