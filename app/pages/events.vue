@@ -40,7 +40,7 @@
           <li v-for="event in part.events" :key="event.id" class="nook-book">
             <BookCover
               :book="{ coverUrl: event.pictureUrl, stock: event.left }"
-              sticker="Full"
+              :sticker="left(event)"
               blank="No picture yet"
             />
             <span class="nook-title-book">{{ event.name }}</span>
@@ -63,7 +63,7 @@
             <span class="nook-number sold">{{ sold(event) }}</span>
             <span
               class="nook-number"
-              :class="{ 'nook-status nook-status--out': event.left === 0 }"
+              :class="{ 'nook-status nook-status--out': event.left !== null && event.left <= 0 }"
             >
               {{ left(event) }}
             </span>
@@ -135,10 +135,13 @@ function sold(event: { sold: number; total: number | null }) {
 }
 
 /**
- * Seats left, for the list. Tiles have a Full sticker instead. Empty when Square isn't counting seats.
+ * Seats left, for the list. Tiles use it for their sticker, which only shows when there are none left.
+ * null: Square isn't counting seats, so there's nothing to say.
+ * Oversold: Square's count goes below zero when more tickets are sold than there are seats.
  */
 function left(event: { left: number | null }) {
   if (event.left === null) return "";
+  if (event.left < 0) return "Oversold";
   return event.left === 0 ? "Full" : `${event.left} left`;
 }
 </script>
