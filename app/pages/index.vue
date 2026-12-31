@@ -113,11 +113,7 @@ const { data: connection, error: connectionError } = await useFetch(
  * Whether the connection still works. Asks Square, so it runs in the browser after the page shows. That way a slow answer
  * can't hold up the page.
  */
-const {
-  data: check,
-  error: checkError,
-  refresh: checkAgain,
-} = useFetch("/api/square/check", {
+const { data: check, error: checkError } = useFetch("/api/square/check", {
   immediate: connection.value?.connected === true,
   lazy: true,
   server: false,
@@ -125,10 +121,14 @@ const {
 
 /**
  * neverConnected: Connecting is the first and only thing to do.
- * lostConnection: Square won't let the app in anymore (409), so an owner has to connect again.
+ * disconnected: SquareCheck found out Square won't let the app in anymore. Only set for owners, in showConnect.
+ * lostConnection: Either check found that out (409 from the one above), so an owner has to connect again.
  */
 const neverConnected = computed(() => connection.value?.connected === false);
-const lostConnection = computed(() => checkError.value?.statusCode === 409);
+const disconnected = ref(false);
+const lostConnection = computed(
+  () => disconnected.value || checkError.value?.statusCode === 409,
+);
 
 const title = computed(() => {
   if (neverConnected.value) return "Let's connect to Square";
@@ -165,11 +165,11 @@ const {
 });
 
 /**
- * Runs when Square won't let the app in anymore. Checking the connection again makes the page ask an owner to connect.
+ * Runs when Square won't let the app in anymore. Makes the page ask an owner to connect right away.
  * Staff can't connect, so SquareCheck tells them who to ask.
  */
 function showConnect() {
-  if (user.value?.role === "owner") checkAgain();
+  if (user.value?.role === "owner") disconnected.value = true;
 }
 </script>
 
