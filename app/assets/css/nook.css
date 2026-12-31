@@ -40,7 +40,7 @@ body {
   margin: 0;
   font-size: var(--text-page);
   line-height: 1.1;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -147,7 +147,7 @@ body {
 .nook-top {
   background: var(--top);
   color: var(--on-top);
-  border-bottom: var(--outline) solid var(--edge);
+  border-bottom: var(--outline) solid var(--line);
 }
 
 .nook-top :focus-visible {
@@ -170,7 +170,7 @@ body {
 .nook-nav__name {
   margin: 0;
   font-size: var(--text-section);
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -198,7 +198,7 @@ body {
   display: block;
   padding: 5px var(--space-3);
   border: var(--outline) solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-round);
   background: none;
   color: inherit;
   font: inherit;
@@ -214,7 +214,6 @@ body {
 }
 
 .nook-nav a[aria-current="page"] {
-  border-color: var(--edge);
   background: var(--page);
   color: var(--ink);
   font-weight: 700;
@@ -296,7 +295,7 @@ body {
   min-height: var(--control);
   padding: 0 18px;
   border: var(--outline) solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-round);
   background: var(--page);
   color: var(--ink);
   font: 700 var(--text-body) / 1.2 var(--font-sans);
@@ -307,15 +306,18 @@ body {
 
 .nook-button:hover {
   background: var(--butter);
+  color: var(--on-butter);
 }
 
 .nook-button--main {
+  border-color: transparent;
   background: var(--main);
   color: var(--on-main);
 }
 
 .nook-button--main:hover {
   background: var(--main-deep);
+  color: var(--on-main);
 }
 
 .nook-button--delete {
@@ -380,9 +382,9 @@ body {
 .nook-input {
   width: 100%;
   min-height: var(--control);
-  padding: 5px 12px;
+  padding: 5px var(--space-4);
   border: var(--outline) solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-round);
   background: var(--page);
   color: var(--ink);
   font: 400 var(--text-body) / 1.4 var(--font-sans);
@@ -415,7 +417,7 @@ body {
 }
 
 .nook-switch:checked {
-  background: var(--mint);
+  background: var(--sky);
 }
 
 .nook-switch:checked::before {
@@ -472,6 +474,7 @@ body {
  * The bar above the books.
  * nook-search: The search box, on its own line above the bar. Clear sits inside it, in place of the X that only some
  *   browsers have.
+ * :placeholder-shown: The box is empty, so there's no Clear and the hint can use the whole width.
  * nook-bar: How many books there are, then the ways to change what's showing.
  * order: Puts Covers and List last on wide screens. On phones they stay beside the count, above the sort and filter.
  * nook-choice: A dropdown with its label, for Sort and Filter. It opens a nook-menu.
@@ -507,6 +510,10 @@ body {
   inset: 0 14px 0 auto;
 }
 
+.nook-search .nook-input:placeholder-shown {
+  padding-right: var(--space-4);
+}
+
 .nook-search .nook-input::placeholder {
   color: var(--ink-soft);
   opacity: 1;
@@ -522,8 +529,6 @@ body {
 
 .nook-bar > p {
   margin: 0 auto 0 0;
-  font-size: var(--text-section);
-  font-weight: 700;
 }
 
 .nook-choice {
@@ -545,6 +550,7 @@ body {
 
 .nook-choice .nook-input:hover {
   background: var(--butter);
+  color: var(--on-butter);
 }
 
 .nook-choice .nook-icon {
@@ -559,14 +565,14 @@ body {
 .nook-pick {
   display: inline-flex;
   border: var(--outline) solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-round);
   background: var(--page);
   overflow: hidden;
 }
 
 .nook-pick button {
   height: calc(var(--control) - 2 * var(--outline));
-  padding: 0 14px;
+  padding: 0 var(--space-4);
   border: 0;
   background: none;
   color: inherit;
@@ -580,6 +586,7 @@ body {
 
 .nook-pick button:hover {
   background: var(--butter);
+  color: var(--on-butter);
 }
 
 .nook-pick button[aria-pressed="true"] {
@@ -592,19 +599,17 @@ body {
 }
 
 /**
- * A cover, drawn as a book with a spine and a rounded page edge.
- * ::after: The spine, laid over the picture.
+ * A cover, as a plain rectangle.
+ * ::after: A thin line laid over the edge, so a white cover doesn't blend into the page.
  * :hover: A ring in the store's main color around the book someone is pointing at.
  * nook-cover__none: A striped blank for a book with no picture, so the gap is easy to spot.
  * nook-cover--row: The small one for lists.
- * nook-sticker: A word on the corner, only when a book needs a look.
+ * nook-sticker: Puts a nook-label on the corner, only when a book needs a look.
  * nook-status: The same word in a list or a sentence.
- * --strong: Filled in, for something people need to notice, such as an event that's sold out.
  */
 .nook-cover {
   position: relative;
   display: block;
-  border-radius: 2px var(--radius) var(--radius) 2px;
   transition: box-shadow var(--speed);
 }
 
@@ -616,8 +621,6 @@ body {
   position: relative;
   display: block;
   aspect-ratio: 2 / 3;
-  border: var(--outline-cover) solid var(--edge);
-  border-radius: 2px var(--radius) var(--radius) 2px;
   background: var(--page);
   overflow: hidden;
 }
@@ -633,7 +636,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--cover-spine);
+  border: 1px solid var(--cover-line);
 }
 
 .nook-cover__none {
@@ -641,7 +644,7 @@ body {
   place-content: center;
   width: 100%;
   height: 100%;
-  padding: 14% 10% 10% 16%;
+  padding: 10%;
   background: repeating-linear-gradient(
     135deg,
     var(--page) 0 9px,
@@ -662,26 +665,8 @@ body {
 
 .nook-sticker {
   position: absolute;
-  right: -6px;
-  bottom: 12px;
-  padding: 1px 9px;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-small);
-  background: var(--page);
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.nook-sticker--out {
-  border-color: var(--problem);
-  color: var(--problem);
-}
-
-.nook-sticker--strong {
-  background: var(--problem);
-  color: var(--page);
+  right: var(--space-2);
+  bottom: var(--space-2);
 }
 
 .nook-status {
@@ -693,18 +678,40 @@ body {
   color: var(--problem);
 }
 
-.nook-status--strong {
-  justify-self: end;
-  padding: 1px 9px;
-  border-radius: var(--radius-small);
-  background: var(--problem);
-  color: var(--page);
+/**
+ * nook-label: A small label that says how something is doing. Gray unless it has a color.
+ */
+.nook-label {
+  flex: none;
+  padding: 2px 11px;
+  border-radius: var(--radius-round);
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.nook-label--blue {
+  background: var(--sky);
+  color: var(--ink);
+}
+
+.nook-label--yellow {
+  background: var(--butter);
+  color: var(--on-butter);
+}
+
+.nook-label--red {
+  background: var(--problem-tint);
+  color: var(--problem);
 }
 
 /**
  * Books, as covers or as rows.
  * nook-grid: As many covers across as fit. On computers it's 7, or 8 when there's room. See the screen sizes at the end.
- * nook-book: One cover with its title and facts below.
+ * nook-book: One cover with its facts and title below.
  * nook-row: One book in the list: cover, title, price, how many.
  */
 .nook-grid {
@@ -730,7 +737,7 @@ body {
 
 .nook-book__facts {
   display: block;
-  margin-top: var(--space-1);
+  margin-bottom: 2px;
   font-size: var(--text-small);
   line-height: 1.35;
   font-feature-settings: "tnum";
@@ -740,7 +747,7 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: var(--outline) solid var(--edge);
+  border-top: var(--outline) solid var(--line);
 }
 
 .nook-row {
@@ -858,6 +865,7 @@ body {
 
 .nook-notice--attention {
   background: var(--butter);
+  color: var(--on-butter);
 }
 
 .nook-notice--problem {
@@ -910,7 +918,7 @@ body {
   max-width: 100%;
   padding: var(--space-5);
   border: var(--outline) solid var(--edge);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius);
   background: var(--page);
   color: var(--ink);
   box-shadow: var(--shadow-panel);
@@ -980,7 +988,7 @@ body {
     min-width: 200px;
     padding: var(--space-2);
     border: var(--outline) solid var(--edge);
-    border-radius: var(--radius-large);
+    border-radius: var(--radius);
     background: var(--page);
     color: var(--ink);
   }

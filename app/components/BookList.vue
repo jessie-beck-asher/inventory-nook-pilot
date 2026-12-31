@@ -46,8 +46,8 @@
     <ul v-else-if="view === 'covers'" class="nook-grid">
       <li v-for="book in books" :key="book.id" class="nook-book">
         <BookCover :book="book" />
-        <span class="nook-title-book">{{ book.title }}</span>
-        <span class="nook-book__facts">{{ book.stock }} on hand</span>
+        <span class="nook-book__facts on-hand">{{ book.stock }} on hand</span>
+        <span class="nook-title-book title">{{ book.title }}</span>
       </li>
     </ul>
 
@@ -55,12 +55,12 @@
       <li v-for="book in books" :key="book.id" class="nook-row">
         <BookCover :book="book" small />
         <div>
-          <span class="nook-title-book">{{ book.title }}</span>
+          <span class="nook-title-book title">{{ book.title }}</span>
           <span class="nook-small nook-number">ISBN {{ book.isbn }}</span>
         </div>
         <span class="nook-number">{{ price(book.priceCents) }}</span>
         <span
-          class="nook-number"
+          class="nook-number on-hand"
           :class="{ 'nook-status nook-status--out': book.stock <= 0 }"
         >
           {{ book.stock }} on hand
@@ -242,3 +242,16 @@ function price(cents: number | null) {
       });
 }
 </script>
+
+<style scoped>
+/**
+ * A book's title is plain and how many are on hand is bold, because the count is what people scan for.
+ */
+.title {
+  font-weight: 400;
+}
+
+.on-hand {
+  font-weight: 700;
+}
+</style>

@@ -43,19 +43,21 @@
         <h2 class="nook-title-section heading">{{ part.name }}</h2>
         <p v-if="part.events.length === 0">{{ part.empty }}</p>
 
-        <ul v-else-if="view === 'tiles'" class="nook-grid">
-          <li v-for="event in part.events" :key="event.id" class="nook-book event">
-            <BookCover
-              :book="{ coverUrl: event.pictureUrl, stock: event.left }"
-              :sticker="seatsLeft(event)"
-              :strong="part.current"
-              blank="No picture yet"
-            />
-            <NuxtLink class="nook-title-book open" :to="`/events/${event.id}`">
-              {{ event.name }}
+        <ul v-else-if="view === 'tiles'" class="tiles">
+          <li v-for="event in part.events" :key="event.id" class="tile event">
+            <div class="tile__top">
+              <h3 class="tile__name">{{ event.name }}</h3>
+              <EventStatus :event="event" :past="part.past" />
+            </div>
+            <p class="tile__sold">{{ ticketsSold(event) }}</p>
+            <p class="nook-small">{{ eventTime(event) }}</p>
+            <NuxtLink
+              class="tile__link open"
+              :to="`/events/${event.id}`"
+              :aria-label="`View event details: ${event.name}`"
+            >
+              View event details
             </NuxtLink>
-            <span class="nook-book__facts">{{ eventTime(event) }}</span>
-            <span class="nook-book__facts sold">{{ ticketsSold(event) }}</span>
           </li>
         </ul>
 
@@ -68,20 +70,12 @@
             />
             <div>
               <NuxtLink class="nook-title-book open" :to="`/events/${event.id}`">
-              {{ event.name }}
-            </NuxtLink>
+                {{ event.name }}
+              </NuxtLink>
               <span class="nook-small">{{ eventTime(event) }}</span>
             </div>
             <span class="nook-number sold">{{ ticketsSold(event) }}</span>
-            <span
-              class="nook-number"
-              :class="{
-                'nook-status nook-status--out': noneLeft(event),
-                'nook-status--strong': noneLeft(event) && part.current,
-              }"
-            >
-              {{ seatsLeft(event) }}
-            </span>
+            <EventStatus :event="event" :past="part.past" class="status" />
           </li>
         </ul>
       </section>
@@ -117,18 +111,18 @@ const count = computed(
 );
 
 /**
- * current: Makes "Sold out" and "Oversold" stand out. Past events say it quietly, because there's nothing left to do.
+ * past: Turns the status label gray.
  */
 const parts = computed(() => [
   {
     name: "Upcoming",
-    current: true,
+    past: false,
     events: events.value?.upcoming ?? [],
     empty: "No upcoming events. New ones are made in Square.",
   },
   {
     name: "Past",
-    current: false,
+    past: true,
     events: events.value?.past ?? [],
     empty: "No past events yet.",
   },
@@ -141,11 +135,76 @@ const parts = computed(() => [
  */
 .heading {
   font-size: var(--text-open);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /**
- * open: The link on an event's name. ::after stretches it over the whole tile or row, so all of it can be pressed.
+ * One event as a tile: its name and status, tickets sold, the date, then the link at the bottom.
+ * tiles: As many across as fit, at least 17rem wide each.
+ * tile__link: Pushed to the bottom, so the links line up when names take a different number of lines.
+ */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.tile:hover {
+  border-color: var(--edge);
+}
+
+.tile p {
+  margin: 0;
+}
+
+.tile__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.tile__name {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.tile__sold {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tile__link {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  color: var(--main);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tile:hover .tile__link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/**
+ * open: The link to an event's page. ::after stretches it over the whole tile or row, so all of it can be pressed.
  */
 .event {
   position: relative;
@@ -158,17 +217,22 @@ const parts = computed(() => [
 }
 
 /**
- * Tickets sold. The number people look for first, so it's the biggest text on an event.
+ * Tickets sold, in the list. The number people look for first, so it's the biggest text in a row.
  */
 .sold {
   font-size: 1.0625rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
 }
 
 /**
  * One event in the list. On wide screens, tickets sold gets more room than a book's price does.
+ * status: The label, lined up on the right.
  */
+.status {
+  justify-self: end;
+}
+
 @media (min-width: 38.01rem) {
   .row {
     grid-template-columns: var(--cover-row) minmax(0, 1fr) 8rem 90px;

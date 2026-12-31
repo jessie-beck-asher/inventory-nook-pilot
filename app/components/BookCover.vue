@@ -6,8 +6,8 @@
         {{ blank }}
       </span>
     </span>
-    <span v-if="!small && book.stock !== null && book.stock <= 0" class="nook-sticker nook-sticker--out" :class="{ 'nook-sticker--strong': strong }">
-      {{ sticker }}
+    <span v-if="!small && book.stock !== null && book.stock <= 0" class="nook-sticker nook-label nook-label--red">
+      Out
     </span>
   </span>
 </template>
@@ -16,17 +16,13 @@
 /**
  * A book's cover, or a striped blank if Square has no picture. Events use it for their pictures too.
  * stock: How many are left. Null when Square isn't counting, so it never gets the sticker.
- * small: The size for list rows. Leaves off the sticker, because the row already says how many are on hand.
- * sticker: The word on the corner when there are none left.
- * strong: Fills the sticker in, for one people need to notice.
+ * small: The size for list rows. Leaves off the Out sticker, because the row already says how many are on hand.
  * blank: What it says when there's no picture.
  * alt: Empty on purpose. The title is right beside the cover, so a screen reader would say it twice.
  */
-const { sticker = "Out", blank = "No cover yet" } = defineProps<{
+const { blank = "No cover yet" } = defineProps<{
   book: { coverUrl: string | null; stock: number | null };
   small?: boolean;
-  sticker?: string;
-  strong?: boolean;
   blank?: string;
 }>();
 </script>
