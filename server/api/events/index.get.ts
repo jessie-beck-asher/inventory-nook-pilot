@@ -73,36 +73,3 @@ async function getPictures(storeId: number, events: SquareEvent[]) {
   }
   return pictures;
 }
-
-type ChangesAnswer = { changes?: StockChange[]; cursor?: string };
-
-/**
- * Gets the stock history of these tickets: every sale and return. Quicker than orders, which can't be asked for by item.
- * 500: The most tickets Square takes in one request.
- * 1000: The most changes it sends back in one answer.
- * ADJUSTMENT: Sales, returns and added seats. Leaves out counts someone typed in.
- */
-async function getStockChanges(storeId: number, ticketIds: string[]) {
-  const changes: StockChange[] = [];
-  for (let start = 0; start < ticketIds.length; start += 500) {
-    let cursor: string | undefined;
-    do {
-      const answer: ChangesAnswer = await callSquare<ChangesAnswer>(
-        storeId,
-        "/v2/inventory/changes/batch-retrieve",
-        {
-          method: "POST",
-          body: {
-            catalog_object_ids: ticketIds.slice(start, start + 500),
-            types: ["ADJUSTMENT"],
-            limit: 1000,
-            cursor,
-          },
-        },
-      );
-      changes.push(...(answer.changes ?? []));
-      cursor = answer.cursor;
-    } while (cursor);
-  }
-  return changes;
-}

@@ -4,19 +4,23 @@
 
 /**
  * The parts of a Square event we read. Square sends more.
- * event: When it is. Square's docs don't list this part, so it might be missing.
+ * event: When and where it is. Square's docs don't list this part, so it might be missing.
  * image_ids: Its pictures, main one first.
  * variations: Its tickets. Usually one kind, but there can be more, such as a ticket with and without the book.
  */
 export type SquareEvent = {
   id: string;
+  is_deleted?: boolean;
   item_data?: {
     name?: string;
+    product_type?: string;
+    description_plaintext?: string;
     image_ids?: string[];
     event?: {
       start_at?: string;
       end_at?: string;
       event_location_time_zone?: string;
+      event_location_name?: string;
     };
     variations?: { id: string }[];
   };
@@ -24,6 +28,7 @@ export type SquareEvent = {
 
 /**
  * One change to a stock count, such as a sale. from_state and to_state say what the tickets were, and what they became.
+ * transaction_id: The order that caused it.
  */
 export type StockChange = {
   adjustment?: {
@@ -31,6 +36,7 @@ export type StockChange = {
     from_state?: string;
     to_state?: string;
     quantity?: string;
+    transaction_id?: string;
   };
 };
 
@@ -82,23 +88,69 @@ export function toEvent(
   };
 }
 
+/**
+ * An event is past once it ends. One without a date is never past, so it doesn't go missing.
+ */
+export function isPast(
+  { startsAt, endsAt }: Pick<StoreEvent, "startsAt" | "endsAt">,
+  now: number,
+) {
+  const end = endsAt ?? startsAt;
+  return end !== null && Date.parse(end) < now;
+}
+
 type StoreEvent = ReturnType<typeof toEvent>;
 
 /**
  * Splits events into upcoming, soonest first, and past, most recent first.
- * An event is past once it ends. One without a date stays in upcoming, at the end, so it doesn't go missing.
+ * One without a date goes at the end of upcoming.
  */
 export function splitEvents(events: StoreEvent[], now: number) {
   const starts = ({ startsAt }: StoreEvent) =>
     startsAt ? Date.parse(startsAt) : Number.MAX_SAFE_INTEGER;
-  const isPast = ({ startsAt, endsAt }: StoreEvent) => {
-    const end = endsAt ?? startsAt;
-    return end !== null && Date.parse(end) < now;
-  };
   return {
     upcoming: events
-      .filter((event) => !isPast(event))
+      .filter((event) => !isPast(event, now))
       .sort((a, b) => starts(a) - starts(b)),
-    past: events.filter(isPast).sort((a, b) => starts(b) - starts(a)),
+    past: events
+      .filter((event) => isPast(event, now))
+      .sort((a, b) => starts(b) - starts(a)),
   };
+}
+
+/**
+ * The parts of a Square order we read. Square sends more.
+ * returns: Only on the order Square makes for a refund. Says which order was refunded.
+ * tenders: How it was paid. Older ones have no payment_id, and their own ID is the payment's.
+ */
+export type SquareOrder = {
+  id: string;
+  created_at?: string;
+  customer_id?: string;
+  returns?: { source_order_id?: string }[];
+  tenders?: { id: string; payment_id?: string; customer_id?: string }[];
+};
+
+/**
+ * Works out how many tickets each order still has, by order ID. Orders with none left, because they were refunded, are left out.
+ * from: Where a returned ticket comes off. Square may file it under the refund's own order, so this finds the first one.
+ */
+export function countByOrder(changes: StockChange[], orders: SquareOrder[]) {
+  const tickets = new Map<string, number>();
+  const refunded = new Map(
+    orders.map(({ id, returns }) => [id, returns?.[0]?.source_order_id]),
+  );
+  for (const { adjustment } of changes) {
+    const id = adjustment?.transaction_id;
+    if (!id) continue;
+    const quantity = Number(adjustment.quantity);
+    const from = refunded.get(id) ?? id;
+    if (adjustment.to_state === "SOLD") {
+      tickets.set(id, (tickets.get(id) ?? 0) + quantity);
+    }
+    if (adjustment.from_state === "SOLD") {
+      tickets.set(from, (tickets.get(from) ?? 0) - quantity);
+    }
+  }
+  return new Map([...tickets].filter(([, count]) => count > 0));
 }
