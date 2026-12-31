@@ -8,8 +8,8 @@
         <li><strong>Filter:</strong> pick <strong>Out of stock</strong> to see only the books with none left. Pick <strong>All books</strong> to see everything again.</li>
       </ul>
       <h2 class="nook-title-section">If something looks out of date</h2>
-      <p>Opening the home page checks Square for changes, and the list updates a moment later. If it's been open for a while, reload the page to check again.</p>
-      <p>If a book still looks wrong, a store owner can press <strong>Get books from Square</strong> to bring them all in again.</p>
+      <p>Inventory Nook checks Square for changes when you open the home page, when you come back to it, and every hour while it's open.</p>
+      <p>To check right now, reload the page.</p>
       <p>A book Square isn't counting shows as 0 on hand.</p>
     </div>
     <NuxtLink class="nook-link" to="/help">Back to Help</NuxtLink>

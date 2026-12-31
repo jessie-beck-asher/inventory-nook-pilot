@@ -36,12 +36,17 @@
       />
     </div>
 
+    <p
+      v-if="checkMessage"
+      class="nook-notice nook-notice--attention"
+      role="status"
+    >
+      {{ checkMessage }}
+    </p>
     <p v-if="error" class="nook-notice nook-notice--problem" role="alert">
       Couldn't load your books. Reload the page to try again.
     </p>
-    <p v-else-if="books.length === 0">
-      {{ filter === "out" ? "Nothing is out of stock." : "No books yet." }}
-    </p>
+    <p v-else-if="books.length === 0">{{ emptyMessage }}</p>
 
     <ul v-else-if="view === 'covers'" class="nook-grid">
       <li v-for="book in books" :key="book.id" class="nook-book">
@@ -92,14 +97,15 @@ const filter = ref<"all" | "out">("all");
 
 /**
  * The first batch of books. It loads again by itself when the sort or the filter changes.
- * key: One fixed name, so the old books stay on the page until the new ones arrive. The home page also uses it
- *   to load the list again after getting books from Square.
+ * key: One fixed name, so the old books stay on the page until the new ones arrive.
  */
 const query = computed(() => ({ sort: sort.value, out: filter.value === "out" }));
-const { data: first, error } = await useFetch("/api/books", {
-  key: "books",
-  query,
-});
+const {
+  data: first,
+  error,
+  status,
+  refresh,
+} = await useFetch("/api/books", { key: "books", query });
 
 /**
  * more: The batches after the first. Emptied whenever the first one changes, because the order may be different.
@@ -113,6 +119,10 @@ watch(first, () => {
 });
 
 const books = computed(() => [...(first.value?.books ?? []), ...more.value]);
+const emptyMessage = computed(() => {
+  if (filter.value === "out") return "Nothing is out of stock.";
+  return checking.value ? "Getting your books from Square..." : "No books yet.";
+});
 const outOfStock = computed(() => first.value?.outOfStock ?? 0);
 const total = computed(() =>
   filter.value === "out" ? outOfStock.value : (first.value?.all ?? 0),
@@ -121,10 +131,12 @@ const total = computed(() =>
 /**
  * Gets the next batch and adds it to the end.
  * startedWith: The list this batch belongs to. If the sort or filter changed while waiting, the batch is thrown away.
+ * reloading: The whole list is being loaded again, so this waits, and a batch that was already on its way is thrown away.
  */
 const loading = ref(false);
+const reloading = ref(false);
 async function loadMore() {
-  if (loading.value) return;
+  if (loading.value || reloading.value) return;
   loading.value = true;
   moreError.value = false;
   const startedWith = first.value;
@@ -132,7 +144,9 @@ async function loadMore() {
     const next = await $fetch("/api/books", {
       query: { ...query.value, offset: books.value.length },
     });
-    if (first.value === startedWith) more.value.push(...next.books);
+    if (first.value === startedWith && !reloading.value) {
+      more.value.push(...next.books);
+    }
   } catch {
     if (first.value === startedWith) moreError.value = true;
   } finally {
@@ -156,16 +170,101 @@ onMounted(() => {
     { rootMargin: "800px" },
   );
   watch(
-    [end, books, loading],
+    [end, books, loading, reloading],
     () => {
       observer.disconnect();
-      if (end.value && !loading.value && !moreError.value) {
+      if (
+        end.value &&
+        !loading.value &&
+        !reloading.value &&
+        !moreError.value
+      ) {
         observer.observe(end.value);
       }
     },
     { immediate: true, flush: "post" },
   );
   onScopeDispose(() => observer.disconnect());
+});
+
+/**
+ * disconnected: Tells the home page Square won't let the app in, so it can ask an owner to connect again.
+ */
+const emit = defineEmits<{ disconnected: [] }>();
+
+/**
+ * Asks the server to look for changes in Square, and loads the list again if there were any. The books already on the
+ * page stay there while it checks.
+ * triedAt: When the last check started, whether it worked or not.
+ * 409: The store isn't connected.
+ */
+const checking = ref(false);
+const checkMessage = ref("");
+let triedAt = 0;
+async function checkForChanges() {
+  if (checking.value) return;
+  checking.value = true;
+  triedAt = Date.now();
+  try {
+    const { changed } = await $fetch("/api/book-index/check", {
+      method: "POST",
+    });
+    if (changed) await loadAgain();
+    checkMessage.value = "";
+  } catch (error) {
+    const disconnected = (error as { statusCode?: number }).statusCode === 409;
+    checkMessage.value = disconnected
+      ? "Square isn't connected right now. Ask a store owner to connect it again."
+      : "Couldn't check Square for changes, so this list might be out of date.";
+    if (disconnected) emit("disconnected");
+  } finally {
+    checking.value = false;
+  }
+}
+
+/**
+ * Loads the list again with as many books as it has now, so nobody loses their place.
+ * pending: A new sort or filter is still loading. It may have started before the update, so this waits for it to finish.
+ * startedWith: If the sort or filter changed after that, this one is thrown away, because the new list is already fresh.
+ */
+async function loadAgain() {
+  if (status.value === "pending") await refresh({ dedupe: "defer" });
+  const startedWith = first.value;
+  reloading.value = true;
+  try {
+    const fresh = await $fetch("/api/books", {
+      query: { ...query.value, limit: books.value.length },
+    });
+    if (first.value === startedWith && status.value !== "pending") {
+      first.value = fresh;
+    }
+  } finally {
+    reloading.value = false;
+  }
+}
+
+/**
+ * When to check: as soon as the page shows, every hour while it's open, and when someone comes back to it.
+ * hidden: The page is in a tab nobody is looking at. The hourly check skips it, and coming back checks instead.
+ * comeBack: Waits at least a minute between checks, so switching back and forth doesn't ask Square every time.
+ * visibilitychange, focus: Coming back from another tab, and from another window.
+ */
+const minute = 60 * 1000;
+function comeBack() {
+  if (!document.hidden && Date.now() - triedAt >= minute) checkForChanges();
+}
+onMounted(() => {
+  checkForChanges();
+  const hourly = setInterval(() => {
+    if (!document.hidden) checkForChanges();
+  }, 60 * minute);
+  document.addEventListener("visibilitychange", comeBack);
+  window.addEventListener("focus", comeBack);
+  onScopeDispose(() => {
+    clearInterval(hourly);
+    document.removeEventListener("visibilitychange", comeBack);
+    window.removeEventListener("focus", comeBack);
+  });
 });
 
 /**
