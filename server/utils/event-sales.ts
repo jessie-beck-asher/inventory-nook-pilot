@@ -117,7 +117,8 @@ function getOrders(storeId: number, changes: StockChange[]) {
 
 /**
  * Finds an order's customer ID. Looks at the order first, and only asks for the payment if it isn't there.
- * catch: One payment Square can't find leaves that person without a name, instead of breaking the whole page.
+ * catch: One payment Square doesn't have leaves that person without a name, instead of breaking the whole page. Any other
+ *   problem is passed on, so the page keeps the names it already has.
  */
 async function findCustomer(storeId: number, order: SquareOrder) {
   const tender = order.tenders?.[0];
@@ -126,7 +127,10 @@ async function findCustomer(storeId: number, order: SquareOrder) {
   const answer = await callSquare<{ payment?: Payment }>(
     storeId,
     `/v2/payments/${tender.payment_id ?? tender.id}`,
-  ).catch(() => null);
+  ).catch((problem: { data?: { notFound?: boolean } }) => {
+    if (problem.data?.notFound) return null;
+    throw problem;
+  });
   return {
     order,
     customerId: answer?.payment?.customer_id,

@@ -55,7 +55,13 @@
 
       <section class="nook-section">
         <h2 class="nook-title-section">Who bought tickets</h2>
-        <p v-if="event.buyers.length === 0">No tickets sold yet.</p>
+        <p v-if="event.buyers.length === 0">
+          {{
+            event.sold > 0
+              ? "Square doesn't say who bought these tickets."
+              : "No tickets sold yet."
+          }}
+        </p>
         <ul v-else class="nook-queue">
           <li v-for="buyer in event.buyers" :key="buyer.orderId" class="buyer">
             <div>
