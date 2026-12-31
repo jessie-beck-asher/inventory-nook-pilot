@@ -22,6 +22,9 @@ export const settings = {
   // How many days a pick-a-password link works. Long enough that an email can sit unread for a bit.
   linkDays: 3,
 
+  // How many days we keep a copy of an item from before the app changed it.
+  undoDays: 90,
+
   // The version of Square's API we built for. Square's changelog says what a newer one changes.
   squareVersion: '2026-12-16',
 

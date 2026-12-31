@@ -135,18 +135,6 @@ const savingIds = ref(new Set<string>());
 const undo = ref<Person | null>(null);
 
 /**
- * Puts a person's menu right under their caret, just before it opens. The browser opens and closes it, and closes it on
- * Escape or a click outside (popover), but it doesn't know where the caret is.
- * scrollY: Measured from the top of the page, so the menu scrolls along with the list.
- */
-function placeMenu(event: Event) {
-  const menu = event.target as HTMLElement;
-  const caret = menu.previousElementSibling!.getBoundingClientRect();
-  menu.style.top = `${caret.bottom + window.scrollY}px`;
-  menu.style.right = `${document.documentElement.clientWidth - caret.right}px`;
-}
-
-/**
  * Saves a switch as soon as it's flipped, then reloads the list, so the page always shows what's really saved.
  * catch: The change may still have saved, for example if the internet dropped before the answer came back.
  * person: The staff member, with canEditItems already set to the new value.

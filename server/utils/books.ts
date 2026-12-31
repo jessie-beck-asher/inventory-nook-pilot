@@ -5,6 +5,7 @@
 /**
  * The parts of a Square item we read. Square sends more.
  * product_type: "EVENT" for club nights.
+ * categories: Every category it's in, by Square ID.
  * image_ids: The item's pictures, main one first.
  * upc: The barcode. Square's website calls it GTIN.
  * price_money: Missing when the price gets typed in at the register.
@@ -16,10 +17,13 @@ export type SquareItem = {
     name?: string;
     product_type?: string;
     is_archived?: boolean;
+    description_plaintext?: string;
+    categories?: { id: string }[];
     image_ids?: string[];
     variations?: {
       id: string;
       item_variation_data?: {
+        name?: string;
         upc?: string;
         sku?: string;
         price_money?: { amount?: number };
@@ -73,6 +77,42 @@ export function toBook(item: SquareItem, covers: Map<string, string>) {
     priceCents: book.item_variation_data?.price_money?.amount ?? null,
     coverUrl: covers.get(details.image_ids?.[0] ?? "") ?? null,
   };
+}
+
+/**
+ * Lists the versions of a book people can buy, such as In Stock and Special Order. Square calls them variations.
+ * stock: How many are on hand, by variation ID. Null when Square isn't counting, like for special orders.
+ */
+export function toVersions(item: SquareItem, stock: Map<string, number>) {
+  return (item.item_data?.variations ?? []).map(
+    ({ id, item_variation_data: details }) => ({
+      id,
+      name: details?.name ?? "",
+      priceCents: details?.price_money?.amount ?? null,
+      stock: stock.get(id) ?? null,
+    }),
+  );
+}
+
+/**
+ * The parts of a Square category we read.
+ * path_to_root: The categories it's inside of, closest one first. Empty when it isn't inside another.
+ */
+export type SquareCategory = {
+  category_data?: {
+    name?: string;
+    path_to_root?: { category_name?: string }[];
+  };
+};
+
+/**
+ * Writes a category with what it's inside of, such as "Books › Dark Romance", because two can have the same name.
+ */
+export function categoryName({ category_data: category }: SquareCategory) {
+  const parents = (category?.path_to_root ?? []).map(
+    ({ category_name }) => category_name,
+  );
+  return [...parents.reverse(), category?.name].filter(Boolean).join(" › ");
 }
 
 /**

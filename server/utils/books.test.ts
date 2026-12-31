@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { readAuthor, searchWords, toBook, type SquareItem } from "./books";
+import {
+  categoryName,
+  readAuthor,
+  searchWords,
+  toBook,
+  toVersions,
+  type SquareItem,
+} from "./books";
 
 describe("readAuthor", () => {
   it("reads the name after by, without the format", () => {
@@ -76,6 +83,29 @@ describe("toBook", () => {
     expect(toBook(item({ product_type: "EVENT" }), covers)).toBeNull();
     expect(toBook(item({ is_archived: true }), covers)).toBeNull();
     expect(toBook({ ...item(), is_deleted: true }, covers)).toBeNull();
+  });
+});
+
+describe("toVersions", () => {
+  it("lists each one, with no count for the ones Square isn't counting", () => {
+    expect(toVersions(item(), new Map([["in-stock", 0]]))).toEqual([
+      { id: "special-order", name: "", priceCents: null, stock: null },
+      { id: "in-stock", name: "", priceCents: 1899, stock: 0 },
+    ]);
+  });
+});
+
+describe("categoryName", () => {
+  it("puts what it's inside of first, from the top down", () => {
+    const path_to_root = [{ category_name: "Romance" }, { category_name: "Books" }];
+    expect(categoryName({ category_data: { name: "Small Town", path_to_root } })).toBe(
+      "Books › Romance › Small Town",
+    );
+  });
+
+  it("is only the name when it isn't inside another", () => {
+    expect(categoryName({ category_data: { name: "Books", path_to_root: [] } })).toBe("Books");
+    expect(categoryName({ category_data: { name: "Books" } })).toBe("Books");
   });
 });
 

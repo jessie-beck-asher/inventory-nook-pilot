@@ -66,7 +66,7 @@ const props = defineProps<{ title: string; signedOut?: boolean }>();
 const user = useState<{ role: string } | null>("user");
 
 /**
- * The menu. Staff only shows for owners.
+ * The menu. Staff and Settings only show for owners.
  * popover: On phones, the browser opens and closes it from the menu button, and closes it on Escape or a tap outside.
  *   Wider screens always show it, so nook.css ignores the popover there.
  * hidePopover: Closes it after picking a link, for when someone picks the page they're already on.
@@ -78,7 +78,10 @@ const links = computed(() => [
   { name: "Bookish", to: "/bookish" },
   { name: "Events", to: "/events" },
   ...(user.value?.role === "owner"
-    ? [{ name: "Staff", to: "/staff" }]
+    ? [
+        { name: "Staff", to: "/staff" },
+        { name: "Settings", to: "/settings" },
+      ]
     : []),
   { name: "Help", to: "/help" },
 ]);

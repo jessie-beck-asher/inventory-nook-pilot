@@ -3,16 +3,19 @@
 
 import {
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import type { TitleFormat } from "../../shared/titles.ts";
 
 /**
  * Represents a physical bookstore in the inventory system.
  * id: Postgres assigns this number, and refuses an insert that tries to pick its own.
  * createdAt: filled in by Postgres. Stored with a time zone
+ * titleFormat: How the store wants its book titles to look. Set on the Settings page, and overwritten each time. Empty until then.
  */
 export const stores = pgTable("stores", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -20,6 +23,7 @@ export const stores = pgTable("stores", {
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
+  titleFormat: jsonb("title_format").$type<TitleFormat>(),
 });
 
 /**
@@ -70,6 +74,39 @@ export const bookIndex = pgTable(
     priceCents: integer("price_cents"),
     stock: integer("stock"),
     coverUrl: text("cover_url"),
+  },
+  (table) => [primaryKey({ columns: [table.storeId, table.squareItemId] })],
+);
+
+/**
+ * How an item was in Square right before the app changed it, so a change can be undone. Deleted after 90 days by the
+ * weekly job in netlify/functions.
+ * squareItemId: Which item. Not tied to book_index, because that's only a copy and can be made again.
+ * before: The whole item, exactly as Square sent it.
+ */
+export const itemChanges = pgTable("item_changes", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  storeId: integer("store_id")
+    .notNull()
+    .references(() => stores.id),
+  squareItemId: text("square_item_id").notNull(),
+  before: jsonb("before").notNull(),
+  changedAt: timestamp("changed_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
+ * Books whose title the store wants to keep, so the app stops suggesting another one. A row is deleted when they want
+ * suggestions again, or when the book is gone from Square.
+ */
+export const keptTitles = pgTable(
+  "kept_titles",
+  {
+    storeId: integer("store_id")
+      .notNull()
+      .references(() => stores.id),
+    squareItemId: text("square_item_id").notNull(),
   },
   (table) => [primaryKey({ columns: [table.storeId, table.squareItemId] })],
 );

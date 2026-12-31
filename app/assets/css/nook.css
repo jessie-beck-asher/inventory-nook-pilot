@@ -285,6 +285,7 @@ body {
  * Buttons.
  * nook-button--main: The one thing the page is for. Once per page, in the store's second color.
  * nook-button--delete: Removes something. Only used inside the dialog that asks first.
+ * nook-button--small: For buttons that sit beside text, like a suggestion's. A little bigger on phones, so it's easy to tap.
  * nook-button-row: Buttons side by side.
  */
 .nook-button {
@@ -328,6 +329,12 @@ body {
 .nook-button--delete:hover {
   background: var(--problem);
   color: var(--page);
+}
+
+.nook-button--small {
+  min-height: calc(var(--control) - 8px);
+  padding: 0 var(--space-3);
+  font-size: var(--text-small);
 }
 
 .nook-button:disabled {
