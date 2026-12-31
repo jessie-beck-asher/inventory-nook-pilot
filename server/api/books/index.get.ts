@@ -7,6 +7,8 @@ import { bookIndex } from "../../database/schema";
  * sort: "z-a" sorts titles backwards. Anything else is A to Z.
  * out: "true" lists only the books that are out of stock.
  * search: Only books that have every word somewhere in the title, author, ISBN or SKU. Capital letters don't matter.
+ * words: What gets searched. The SKU is in there twice, with and without dashes, because searchWords takes the dashes out of
+ *   long numbers.
  * limit: How many to send, when the page is loading a longer list again. Never fewer than 48.
  * offset: How many books the page already has, so the next ones start after those.
  * stock: Books saved before we started writing 0 can still have an empty count, so empty is read as 0.
@@ -15,7 +17,7 @@ import { bookIndex } from "../../database/schema";
  */
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
-  const words = sql`concat_ws(' ', ${bookIndex.title}, ${bookIndex.author}, ${bookIndex.isbn}, ${bookIndex.sku})`;
+  const words = sql`concat_ws(' ', ${bookIndex.title}, ${bookIndex.author}, ${bookIndex.isbn}, ${bookIndex.sku}, replace(${bookIndex.sku}, '-', ''))`;
   const matches = and(
     eq(bookIndex.storeId, event.context.user.storeId),
     ...searchWords(String(query.search ?? "")).map(
