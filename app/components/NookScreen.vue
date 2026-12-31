@@ -4,6 +4,7 @@
       <div class="nook-top__inner">
         <div v-if="signedOut" class="nook-nav">
           <p class="nook-nav__name">Inventory Nook</p>
+          <NookMode />
         </div>
         <nav v-else class="nook-nav" aria-label="Main">
           <p class="nook-nav__name">Inventory Nook</p>
@@ -11,8 +12,8 @@
             class="nook-nav__open"
             type="button"
             popovertarget="menu"
-            aria-label="Menu"
           >
+            Menu
             <span class="nook-bars" />
           </button>
           <div id="menu" ref="menu" class="nook-nav__menu" popover>
@@ -27,9 +28,13 @@
               </li>
             </ul>
             <button type="button" @click="signOut">Sign out</button>
+            <NookMode />
           </div>
         </nav>
-        <div class="nook-top__title">
+        <div
+          class="nook-top__title"
+          :class="{ 'nook-top__title--in-menu': titleInMenu }"
+        >
           <h1 class="nook-title-page">{{ title }}</h1>
         </div>
       </div>
@@ -53,7 +58,7 @@
  * title: The page's title, shown in the band.
  * signedOut: Leaves out the menu, for the pages people open before they can sign in.
  */
-defineProps<{ title: string; signedOut?: boolean }>();
+const props = defineProps<{ title: string; signedOut?: boolean }>();
 
 /**
  * Who's signed in, saved by app/middleware/auth.global.ts. Only used to hide links; the server does the real check.
@@ -69,6 +74,9 @@ const user = useState<{ role: string } | null>("user");
 const menu = useTemplateRef<HTMLElement>("menu");
 const links = computed(() => [
   { name: "Home", to: "/" },
+  { name: "Books", to: "/books" },
+  { name: "Bookish", to: "/bookish" },
+  { name: "Events", to: "/events" },
   ...(user.value?.role === "owner"
     ? [{ name: "Staff", to: "/staff" }]
     : []),
@@ -84,6 +92,16 @@ const route = useRoute();
 function isOpen(to: string) {
   return to === "/" ? route.path === "/" : route.path.startsWith(to);
 }
+
+/**
+ * Whether the highlighted menu link already says the page's title. Wide screens leave the title out then. A help article
+ * or "Let's connect to Square" isn't in the menu, so those keep theirs.
+ */
+const titleInMenu = computed(() =>
+  links.value.some(
+    (link) => link.to === route.path && props.title.startsWith(link.name),
+  ),
+);
 
 const signOutError = ref("");
 

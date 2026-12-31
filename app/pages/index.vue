@@ -44,7 +44,37 @@
           Connect again
         </NuxtLink>
       </p>
-      <BookList @disconnected="showConnect" />
+      <SquareCheck
+        v-model:checking="checking"
+        :reload="loadCounts"
+        @disconnected="showConnect"
+      />
+      <section class="nook-section">
+        <h2 class="nook-title-section">Your books</h2>
+        <p v-if="countsError" class="nook-notice nook-notice--problem" role="alert">
+          Couldn't load your books. Reload the page to try again.
+        </p>
+        <p v-else-if="checking && counts?.all === 0">
+          Getting your books from Square...
+        </p>
+        <ul v-else class="nook-queue">
+          <li>
+            <NuxtLink to="/books">
+              <b class="count">{{ counts?.all.toLocaleString("en-US") }}</b>
+              In your store
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/books?filter=out">
+              <b class="count">
+                {{ counts?.outOfStock.toLocaleString("en-US") }}
+              </b>
+              Out of stock
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+      <p>We're still building the rest of this page.</p>
     </template>
   </NookScreen>
 </template>
@@ -83,11 +113,7 @@ const { data: connection, error: connectionError } = await useFetch(
  * Whether the connection still works. Asks Square, so it runs in the browser after the page shows. That way a slow answer
  * can't hold up the page.
  */
-const {
-  data: check,
-  error: checkError,
-  refresh: checkAgain,
-} = useFetch("/api/square/check", {
+const { data: check, error: checkError } = useFetch("/api/square/check", {
   immediate: connection.value?.connected === true,
   lazy: true,
   server: false,
@@ -95,10 +121,14 @@ const {
 
 /**
  * neverConnected: Connecting is the first and only thing to do.
- * lostConnection: Square won't let the app in anymore (409), so an owner has to connect again.
+ * disconnected: SquareCheck found out Square won't let the app in anymore. Only set for owners, in showConnect.
+ * lostConnection: Either check found that out (409 from the one above), so an owner has to connect again.
  */
 const neverConnected = computed(() => connection.value?.connected === false);
-const lostConnection = computed(() => checkError.value?.statusCode === 409);
+const disconnected = ref(false);
+const lostConnection = computed(
+  () => disconnected.value || checkError.value?.statusCode === 409,
+);
 
 const title = computed(() => {
   if (neverConnected.value) return "Let's connect to Square";
@@ -121,10 +151,35 @@ const runsOutOn = computed(() =>
 );
 
 /**
- * Runs when the list finds out Square won't let the app in anymore. Checking the connection again makes the page ask an
- * owner to connect. Staff can't connect, so the list tells them who to ask.
+ * How many books there are, and how many are out of stock. Loads again when something changed in Square.
+ * pick: Keeps only the two numbers. The same address also sends the first books, which this page doesn't show.
+ */
+const checking = ref(false);
+const {
+  data: counts,
+  error: countsError,
+  refresh: loadCounts,
+} = await useFetch("/api/books", {
+  key: "book-counts",
+  pick: ["all", "outOfStock"],
+});
+
+/**
+ * Runs when Square won't let the app in anymore. Makes the page ask an owner to connect right away.
+ * Staff can't connect, so SquareCheck tells them who to ask.
  */
 function showConnect() {
-  if (user.value?.role === "owner") checkAgain();
+  if (user.value?.role === "owner") disconnected.value = true;
 }
 </script>
+
+<style scoped>
+/**
+ * A number in front of what it counts. Wide enough for a big store, so the words line up.
+ */
+.count {
+  min-width: 2.75rem;
+  font-size: var(--text-section);
+  font-feature-settings: "tnum";
+}
+</style>

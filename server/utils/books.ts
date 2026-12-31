@@ -74,3 +74,21 @@ export function toBook(item: SquareItem, covers: Map<string, string>) {
     coverUrl: covers.get(details.image_ids?.[0] ?? "") ?? null,
   };
 }
+
+/**
+ * Splits a search into words, ready to look for one by one. "maas thorns" finds a book with both, in any order.
+ * ’: Phones type a curly apostrophe. Titles usually have a straight one.
+ * ISBN: One typed with dashes, like on the back of a book, loses them, because Square's don't have any.
+ * %, _, \: These mean something special in a database search, so each gets a \ in front to make it a plain character.
+ * 10: Plenty for any title, and keeps a very long paste from making a huge search.
+ */
+export function searchWords(search: string) {
+  return search
+    .toLowerCase()
+    .replaceAll("’", "'")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 10)
+    .map((word) => (/^[\d-]{10,}$/.test(word) ? word.replaceAll("-", "") : word))
+    .map((word) => word.replace(/[%_\\]/g, "\\$&"));
+}

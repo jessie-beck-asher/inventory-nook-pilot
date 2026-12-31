@@ -38,33 +38,54 @@
     U+2074-2079, U+25CC, U+2E17, U+FB01-FB02;
 }
 
+/**
+ * light-dark: Each color's light mode value, then its dark mode value.
+ * color-scheme: Which one shows. "light dark" follows the person's device.
+ * data-mode: Set on the page by NookMode when someone picks the other mode themselves.
+ */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-mode="light"] {
+  color-scheme: light;
+}
+
+:root[data-mode="dark"] {
+  color-scheme: dark;
+}
+
 :root {
   --font-sans: "DINish", "DIN Alternate", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
 
   /* Colors */
-  --top: #f3dbe3; /* Set by the store. The band across the top of every screen. */
-  --on-top: #272325; /* Worked out from top: dark or white, whichever reads. Text and focus ring on top. */
-  --main: #7a1f42; /* Set by the store. Main button, links, ticked boxes. Text in it reads on page, panel and main-tint. */
-  --main-deep: #5c0124; /* Worked out from main. The main button under the pointer. */
-  --main-tint: #f4edf0; /* Worked out from main. Selected and open rows. Text on it: ink, ink-soft, main, low, problem. */
-  --page: #ffffff; /* Background of everything under the band, and of fields, chips and panels. Also the text on main, main-deep and ink. */
-  --panel: #f6f2f4; /* Read-only fields, plain notices and rows under the pointer. Text on it: ink, ink-soft, main, low, problem, good. */
-  --ink: #272325; /* Main text, chips that are on, and the undo bar. */
-  --ink-soft: #5e5659; /* Authors and help text. Reads on page, panel and main-tint. */
-  --edge: #272325; /* Outline of anything a person can click, type in or pick up. */
-  --line: #d6cccf; /* Thin rule between rows. Decoration only. */
-  --mint: #c3e6de; /* On, yes, more. A switch that is on, and the stepper under the pointer. Text on it: ink. */
-  --butter: #ffe08a; /* Look here. The Low sticker, attention notices and chips under the pointer. Text on it: ink, low. */
-  --sky: #cfdcf5; /* One of four fields a cover can sit on in the open book. Text on it: ink. */
-  --low: #874a00; /* The word Low, in text. Reads on page, panel, main-tint and butter. */
-  --problem: #a02114; /* Out of stock, errors and delete. Reads on page, panel, main-tint and problem-tint. */
-  --problem-tint: #fdecea; /* Background of a notice about something broken. */
-  --good: #25613f; /* The word Saved. Reads on page and panel. */
-  --focus: #0b57a4; /* Keyboard focus ring, 3px with a 3px gap, everywhere except on top and the undo bar. */
-  --scrim: rgba(39, 35, 37, 0.5); /* Behind an open dialog. */
+  --top: light-dark(#f3dbe3, #47202f); /* Set by the store. The band across the top of every screen. */
+  --on-top: light-dark(#272325, #f6eef1); /* Worked out from top: dark or white, whichever reads. Text and focus ring on top. */
+  --main: light-dark(#7a1f42, #e79ab4); /* Set by the store. Main button, links, ticked boxes. Lighter in dark mode, so links stay readable. Text in it reads on page, panel and main-tint. */
+  --on-main: light-dark(#ffffff, #2a0f19); /* Worked out from main: dark or white, whichever reads. Text on main and main-deep. */
+  --main-deep: light-dark(#5c0124, #f5bfd0); /* Worked out from main. The main button under the pointer. */
+  --main-tint: light-dark(#f4edf0, #3a2530); /* Worked out from main. Selected and open rows. Text on it: ink, ink-soft, main, low, problem. */
+  --page: light-dark(#ffffff, #1d191b); /* Background of everything under the band, and of fields, chips and panels. Also the text on ink and problem. */
+  --panel: light-dark(#f6f2f4, #2a2427); /* Read-only fields, plain notices and rows under the pointer. Text on it: ink, ink-soft, main, low, problem, good. */
+  --ink: light-dark(#272325, #f1e9ec); /* Main text, chips that are on, and the undo bar. */
+  --ink-soft: light-dark(#5e5659, #bfb3b8); /* Authors and help text. Reads on page, panel and main-tint. */
+  --edge: light-dark(#272325, #b5a7ad); /* Outline of anything a person can click, type in or pick up. */
+  --line: light-dark(#d6cccf, #453c40); /* Thin rule between rows. Decoration only. */
+  --mint: light-dark(#c3e6de, #2f6656); /* On, yes, more. A switch that is on, and the stepper under the pointer. Text on it: ink. */
+  --butter: light-dark(#ffe08a, #5c4700); /* Look here. The Low sticker, attention notices and chips under the pointer. Text on it: ink, low. */
+  --sky: light-dark(#cfdcf5, #2f4268); /* One of four fields a cover can sit on in the open book. Text on it: ink. */
+  --low: light-dark(#874a00, #f0b45c); /* The word Low, in text. Reads on page, panel, main-tint and butter. */
+  --problem: light-dark(#a02114, #ff9d8e); /* Out of stock, errors and delete. Reads on page, panel, main-tint and problem-tint. */
+  --problem-tint: light-dark(#fdecea, #47201b); /* Background of a notice about something broken. */
+  --good: light-dark(#25613f, #7cc79b); /* The word Saved. Reads on page and panel. */
+  --focus: light-dark(#0b57a4, #7db8f5); /* Keyboard focus ring, 3px with a 3px gap, everywhere except on top and the undo bar. */
+  --scrim: light-dark(rgba(39, 35, 37, 0.5), rgba(0, 0, 0, 0.65)); /* Behind an open dialog. */
 
-  /* Pictures */
-  --select-caret: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%23272325%22%3E%3Cpath d=%22M216.49%2C104.49l-80%2C80a12%2C12%2C0%2C0%2C1-17%2C0l-80-80a12%2C12%2C0%2C0%2C1%2C17-17L128%2C159l71.51-71.52a12%2C12%2C0%2C0%2C1%2C17%2C17Z%22/%3E%3C/svg%3E"); /* The arrow on a dropdown and on a staff row, in ink. */
+  /* Pictures. Icons are only shapes: nook-icon fills them with the color of the text around them. */
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Cpath d=%22M216.49%2C104.49l-80%2C80a12%2C12%2C0%2C0%2C1-17%2C0l-80-80a12%2C12%2C0%2C0%2C1%2C17-17L128%2C159l71.51-71.52a12%2C12%2C0%2C0%2C1%2C17%2C17Z%22/%3E%3C/svg%3E"); /* The arrow on a dropdown and on a staff row. */
+  --search-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Cpath d=%22M232.49%2C215.51%2C185%2C168a92.12%2C92.12%2C0%2C1%2C0-17%2C17l47.53%2C47.54a12%2C12%2C0%2C0%2C0%2C17-17ZM44%2C112a68%2C68%2C0%2C1%2C1%2C68%2C68A68.07%2C68.07%2C0%2C0%2C1%2C44%2C112Z%22/%3E%3C/svg%3E"); /* The magnifying glass in the search box. */
+  --moon-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E"); /* The button that switches to dark mode. */
+  --sun-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); /* The button that switches to light mode. */
   --cover-spine: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 1.5%, transparent 1.5% 5.5%, rgba(0, 0, 0, 0.28) 5.5% 6.6%, rgba(255, 255, 255, 0.18) 6.6% 7.6%, transparent 7.6%); /* The spine drawn over a cover. */
 
   /* Type sizes */
@@ -94,7 +115,7 @@
   --ring: 3px; /* Ring in main around the book someone is pointing at or has open. It doesn't move and has no solid shadow. */
 
   /* Shadow */
-  --shadow-panel: 6px 6px 0 #272325; /* Only the open book panel and dialogs. Menus just have an outline. */
+  --shadow-panel: 6px 6px 0 light-dark(#272325, #000000); /* Only the open book panel and dialogs. Menus just have an outline. */
 
   /* Sizes */
   --control: 36px; /* Height of buttons and fields. */
