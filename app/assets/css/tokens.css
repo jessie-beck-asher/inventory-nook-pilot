@@ -65,6 +65,7 @@
 
   /* Pictures */
   --select-caret: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%23272325%22%3E%3Cpath d=%22M216.49%2C104.49l-80%2C80a12%2C12%2C0%2C0%2C1-17%2C0l-80-80a12%2C12%2C0%2C0%2C1%2C17-17L128%2C159l71.51-71.52a12%2C12%2C0%2C0%2C1%2C17%2C17Z%22/%3E%3C/svg%3E"); /* The arrow on a dropdown and on a staff row, in ink. */
+  --search-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%23272325%22%3E%3Cpath d=%22M232.49%2C215.51%2C185%2C168a92.12%2C92.12%2C0%2C1%2C0-17%2C17l47.53%2C47.54a12%2C12%2C0%2C0%2C0%2C17-17ZM44%2C112a68%2C68%2C0%2C1%2C1%2C68%2C68A68.07%2C68.07%2C0%2C0%2C1%2C44%2C112Z%22/%3E%3C/svg%3E"); /* The magnifying glass in the search box, in ink. */
   --cover-spine: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 1.5%, transparent 1.5% 5.5%, rgba(0, 0, 0, 0.28) 5.5% 6.6%, rgba(255, 255, 255, 0.18) 6.6% 7.6%, transparent 7.6%); /* The spine drawn over a cover. */
 
   /* Type sizes */

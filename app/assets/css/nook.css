@@ -112,7 +112,7 @@ body {
  * nook-nav__menu: The links and Sign out. On phones it's a panel that opens from nook-nav__open, the menu button.
  * nook-bars: The three lines on the menu button. The top and bottom lines are borders, the middle one is the background.
  * aria-current: The page someone is on. It shows as a white tab.
- * nook-top__title: The page's title, centered.
+ * nook-top__title: The page's title, centered. --in-menu is hidden on wide screens, because the menu already says it.
  */
 .nook-top {
   background: var(--top);
@@ -430,11 +430,40 @@ body {
 
 /**
  * The bar above the books.
+ * nook-search: The search box, on its own line above the bar. Clear sits inside it, in place of the X that only some
+ *   browsers have.
  * nook-bar: How many books there are, then the ways to change what's showing.
  * order: Puts Covers and List last on wide screens. On phones they stay beside the count, above the sort and filter.
  * nook-choice: A dropdown with its label, for Sort and Filter. It opens a nook-menu.
  * nook-pick: Two choices side by side. The one that's on is dark.
  */
+.nook-search {
+  position: relative;
+  max-width: 40rem;
+  margin-bottom: 10px;
+}
+
+.nook-search .nook-input {
+  min-height: 44px;
+  padding-inline: 42px 70px;
+  background: var(--page) var(--search-icon) left 13px center / 20px no-repeat;
+  appearance: none;
+}
+
+.nook-search .nook-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.nook-search .nook-link {
+  position: absolute;
+  inset: 0 14px 0 auto;
+}
+
+.nook-search .nook-input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
 .nook-bar {
   display: flex;
   flex-wrap: wrap;
@@ -829,6 +858,7 @@ body {
 /**
  * Screen sizes.
  * 56rem: Tablets. Columns stack.
+ * 47.01rem and up: The menu is showing, so titles that are in it are hidden. Screen readers still read them.
  * 56rem and up: Computers. 7 covers across, then 8 from 75rem.
  * 47rem: The menu goes behind a button, and Sort and Filter sit side by side under the count.
  * 38rem: Phones. Smaller covers and side padding.
@@ -836,6 +866,17 @@ body {
 @media (max-width: 56rem) {
   .nook-columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 47.01rem) {
+  .nook-top__title--in-menu {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -854,12 +895,13 @@ body {
 
 @media (max-width: 47rem) {
   .nook-nav .nook-nav__open {
-    display: grid;
-    place-items: center;
-    width: var(--control);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     height: var(--control);
     margin-right: calc(-1 * var(--space-3));
-    padding: 0;
+    padding: 0 var(--space-3);
+    font-weight: 700;
   }
 
   .nook-nav__menu {

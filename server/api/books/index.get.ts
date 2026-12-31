@@ -1,20 +1,27 @@
-import { asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import { bookIndex } from "../../database/schema";
 
 /**
  * Lists the store's books, 48 at a time unless the page asks for more, from our own copy. Doesn't ask Square.
  * Anyone signed in can use it. The rule is in shared/settings.ts.
- * sort: "stock" puts the fewest on hand first. Anything else sorts by title.
+ * sort: "z-a" sorts titles backwards. Anything else is A to Z.
  * out: "true" lists only the books that are out of stock.
+ * search: Only books that have every word somewhere in the title, author, ISBN or SKU. Capital letters don't matter.
  * limit: How many to send, when the page is loading a longer list again. Never fewer than 48.
  * offset: How many books the page already has, so the next ones start after those.
  * stock: Books saved before we started writing 0 can still have an empty count, so empty is read as 0.
- * orderBy: Capital letters don't matter. The title, then the ID, settle ties, so the order never changes between batches.
- * all, outOfStock: How many books there are in total, not only the ones sent.
+ * orderBy: Capital letters don't matter. The ID settles ties, so the order never changes between batches.
+ * all, outOfStock: How many books match the search in total, not only the ones sent. Without a search, that's every book.
  */
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
-  const inThisStore = eq(bookIndex.storeId, event.context.user.storeId);
+  const words = sql`concat_ws(' ', ${bookIndex.title}, ${bookIndex.author}, ${bookIndex.isbn}, ${bookIndex.sku})`;
+  const matches = and(
+    eq(bookIndex.storeId, event.context.user.storeId),
+    ...searchWords(String(query.search ?? "")).map(
+      (word) => sql`lower(replace(${words}, ${"’"}, ${"'"})) like ${`%${word}%`}`,
+    ),
+  );
   const stock = sql<number>`coalesce(${bookIndex.stock}, 0)`;
   const isOut = sql`${stock} <= 0`;
   const title = sql`lower(${bookIndex.title})`;
@@ -30,10 +37,9 @@ export default defineEventHandler(async (event) => {
         coverUrl: bookIndex.coverUrl,
       })
       .from(bookIndex)
-      .where(query.out === "true" ? sql`${inThisStore} and ${isOut}` : inThisStore)
+      .where(query.out === "true" ? and(matches, isOut) : matches)
       .orderBy(
-        ...(query.sort === "stock" ? [asc(stock)] : []),
-        asc(title),
+        query.sort === "z-a" ? desc(title) : asc(title),
         asc(bookIndex.squareItemId),
       )
       .limit(Math.max(48, Number.parseInt(String(query.limit)) || 0))
@@ -44,7 +50,7 @@ export default defineEventHandler(async (event) => {
         outOfStock: sql`count(*) filter (where ${isOut})`.mapWith(Number),
       })
       .from(bookIndex)
-      .where(inThisStore),
+      .where(matches),
   ]);
   return { books, all: totals?.all ?? 0, outOfStock: totals?.outOfStock ?? 0 };
 });

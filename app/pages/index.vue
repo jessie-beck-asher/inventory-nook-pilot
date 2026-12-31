@@ -44,7 +44,37 @@
           Connect again
         </NuxtLink>
       </p>
-      <BookList @disconnected="showConnect" />
+      <SquareCheck
+        v-model:checking="checking"
+        :reload="loadCounts"
+        @disconnected="showConnect"
+      />
+      <section class="nook-section">
+        <h2 class="nook-title-section">Your books</h2>
+        <p v-if="countsError" class="nook-notice nook-notice--problem" role="alert">
+          Couldn't load your books. Reload the page to try again.
+        </p>
+        <p v-else-if="checking && counts?.all === 0">
+          Getting your books from Square...
+        </p>
+        <ul v-else class="nook-queue">
+          <li>
+            <NuxtLink to="/books">
+              <b class="count">{{ counts?.all.toLocaleString("en-US") }}</b>
+              In your store
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/books?filter=out">
+              <b class="count">
+                {{ counts?.outOfStock.toLocaleString("en-US") }}
+              </b>
+              Out of stock
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+      <p>We're still building the rest of this page.</p>
     </template>
   </NookScreen>
 </template>
@@ -121,10 +151,35 @@ const runsOutOn = computed(() =>
 );
 
 /**
- * Runs when the list finds out Square won't let the app in anymore. Checking the connection again makes the page ask an
- * owner to connect. Staff can't connect, so the list tells them who to ask.
+ * How many books there are, and how many are out of stock. Loads again when something changed in Square.
+ * pick: Keeps only the two numbers. The same address also sends the first books, which this page doesn't show.
+ */
+const checking = ref(false);
+const {
+  data: counts,
+  error: countsError,
+  refresh: loadCounts,
+} = await useFetch("/api/books", {
+  key: "book-counts",
+  pick: ["all", "outOfStock"],
+});
+
+/**
+ * Runs when Square won't let the app in anymore. Checking the connection again makes the page ask an owner to connect.
+ * Staff can't connect, so SquareCheck tells them who to ask.
  */
 function showConnect() {
   if (user.value?.role === "owner") checkAgain();
 }
 </script>
+
+<style scoped>
+/**
+ * A number in front of what it counts. Wide enough for a big store, so the words line up.
+ */
+.count {
+  min-width: 2.75rem;
+  font-size: var(--text-section);
+  font-feature-settings: "tnum";
+}
+</style>

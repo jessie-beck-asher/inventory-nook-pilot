@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readAuthor, toBook, type SquareItem } from "./books";
+import { readAuthor, searchWords, toBook, type SquareItem } from "./books";
 
 describe("readAuthor", () => {
   it("reads the name after by, without the format", () => {
@@ -76,5 +76,22 @@ describe("toBook", () => {
     expect(toBook(item({ product_type: "EVENT" }), covers)).toBeNull();
     expect(toBook(item({ is_archived: true }), covers)).toBeNull();
     expect(toBook({ ...item(), is_deleted: true }, covers)).toBeNull();
+  });
+});
+
+describe("searchWords", () => {
+  it("splits into lowercase words", () => {
+    expect(searchWords("  Reed  MOON ")).toEqual(["reed", "moon"]);
+    expect(searchWords("")).toEqual([]);
+  });
+
+  it("takes the dashes out of an ISBN, but not out of a title", () => {
+    expect(searchWords("978-1-63557-556-9")).toEqual(["9781635575569"]);
+    expect(searchWords("Catch-22")).toEqual(["catch-22"]);
+  });
+
+  it("straightens apostrophes, and treats % and _ as plain characters", () => {
+    expect(searchWords("Collector’s")).toEqual(["collector's"]);
+    expect(searchWords("100% my_sku")).toEqual(["100\\%", "my\\_sku"]);
   });
 });

@@ -1,5 +1,6 @@
 <template>
   <section class="nook-section">
+    <BookSearch v-model="search" />
     <div class="nook-bar">
       <p role="status">{{ total }} {{ total === 1 ? "book" : "books" }}</p>
       <div class="nook-pick" role="group" aria-label="Show as">
@@ -22,8 +23,8 @@
         v-model="sort"
         label="Sort"
         :options="[
-          { value: 'title', name: 'Title' },
-          { value: 'stock', name: 'Fewest on hand' },
+          { value: 'a-z', name: 'A to Z' },
+          { value: 'z-a', name: 'Z to A' },
         ]"
       />
       <NookChoice
@@ -36,13 +37,7 @@
       />
     </div>
 
-    <p
-      v-if="checkMessage"
-      class="nook-notice nook-notice--attention"
-      role="status"
-    >
-      {{ checkMessage }}
-    </p>
+    <SquareCheck v-model:checking="checking" :reload="loadAgain" />
     <p v-if="error" class="nook-notice nook-notice--problem" role="alert">
       Couldn't load your books. Reload the page to try again.
     </p>
@@ -86,20 +81,43 @@
 <script setup lang="ts">
 /**
  * Every book in the store, as covers or as a list. More load by themselves near the bottom of the page.
+ * checking: Whether SquareCheck is asking Square for changes right now.
  * view: Remembered in a cookie for a year, so the server knows it too and the page doesn't start as covers and then switch.
  */
 const view = useCookie<"covers" | "list">("nook_view", {
   default: () => "covers",
   maxAge: 365 * 24 * 60 * 60,
 });
-const sort = ref<"title" | "stock">("title");
-const filter = ref<"all" | "out">("all");
+const sort = ref<"a-z" | "z-a">("a-z");
+const checking = ref(false);
 
 /**
- * The first batch of books. It loads again by itself when the sort or the filter changes.
+ * Which books to show. Both are part of the page's address, so Home can link straight to the ones that are out of stock,
+ * and a search is still there after a reload.
+ * replace: Changing them doesn't add steps to the Back button.
+ */
+const route = useRoute();
+const filter = computed<"all" | "out">({
+  get: () => (route.query.filter === "out" ? "out" : "all"),
+  set: (value) => changeAddress({ filter: value === "out" ? "out" : undefined }),
+});
+const search = computed<string>({
+  get: () => String(route.query.search ?? ""),
+  set: (value) => changeAddress({ search: value || undefined }),
+});
+function changeAddress(change: { filter?: string; search?: string }) {
+  navigateTo({ query: { ...route.query, ...change } }, { replace: true });
+}
+
+/**
+ * The first batch of books. It loads again by itself when the sort, the filter or the search changes.
  * key: One fixed name, so the old books stay on the page until the new ones arrive.
  */
-const query = computed(() => ({ sort: sort.value, out: filter.value === "out" }));
+const query = computed(() => ({
+  sort: sort.value,
+  out: filter.value === "out",
+  search: search.value,
+}));
 const {
   data: first,
   error,
@@ -120,6 +138,10 @@ watch(first, () => {
 
 const books = computed(() => [...(first.value?.books ?? []), ...more.value]);
 const emptyMessage = computed(() => {
+  if (search.value && filter.value === "out") {
+    return `Nothing out of stock matches "${search.value}".`;
+  }
+  if (search.value) return `No books match "${search.value}".`;
   if (filter.value === "out") return "Nothing is out of stock.";
   return checking.value ? "Getting your books from Square..." : "No books yet.";
 });
@@ -130,7 +152,7 @@ const total = computed(() =>
 
 /**
  * Gets the next batch and adds it to the end.
- * startedWith: The list this batch belongs to. If the sort or filter changed while waiting, the batch is thrown away.
+ * startedWith: The list this batch belongs to. If the sort, filter or search changed while waiting, the batch is thrown away.
  * reloading: The whole list is being loaded again, so this waits, and a batch that was already on its way is thrown away.
  */
 const loading = ref(false);
@@ -188,44 +210,9 @@ onMounted(() => {
 });
 
 /**
- * disconnected: Tells the home page Square won't let the app in, so it can ask an owner to connect again.
- */
-const emit = defineEmits<{ disconnected: [] }>();
-
-/**
- * Asks the server to look for changes in Square, and loads the list again if there were any. The books already on the
- * page stay there while it checks.
- * triedAt: When the last check started, whether it worked or not.
- * 409: The store isn't connected.
- */
-const checking = ref(false);
-const checkMessage = ref("");
-let triedAt = 0;
-async function checkForChanges() {
-  if (checking.value) return;
-  checking.value = true;
-  triedAt = Date.now();
-  try {
-    const { changed } = await $fetch("/api/book-index/check", {
-      method: "POST",
-    });
-    if (changed) await loadAgain();
-    checkMessage.value = "";
-  } catch (error) {
-    const disconnected = (error as { statusCode?: number }).statusCode === 409;
-    checkMessage.value = disconnected
-      ? "Square isn't connected right now. Ask a store owner to connect it again."
-      : "Couldn't check Square for changes, so this list might be out of date.";
-    if (disconnected) emit("disconnected");
-  } finally {
-    checking.value = false;
-  }
-}
-
-/**
  * Loads the list again with as many books as it has now, so nobody loses their place.
- * pending: A new sort or filter is still loading. It may have started before the update, so this waits for it to finish.
- * startedWith: If the sort or filter changed after that, this one is thrown away, because the new list is already fresh.
+ * pending: A new sort, filter or search is still loading. It may have started before the update, so this waits for it to finish.
+ * startedWith: If the sort, filter or search changed after that, this one is thrown away, because the new list is already fresh.
  */
 async function loadAgain() {
   if (status.value === "pending") await refresh({ dedupe: "defer" });
@@ -242,30 +229,6 @@ async function loadAgain() {
     reloading.value = false;
   }
 }
-
-/**
- * When to check: as soon as the page shows, every hour while it's open, and when someone comes back to it.
- * hidden: The page is in a tab nobody is looking at. The hourly check skips it, and coming back checks instead.
- * comeBack: Waits at least a minute between checks, so switching back and forth doesn't ask Square every time.
- * visibilitychange, focus: Coming back from another tab, and from another window.
- */
-const minute = 60 * 1000;
-function comeBack() {
-  if (!document.hidden && Date.now() - triedAt >= minute) checkForChanges();
-}
-onMounted(() => {
-  checkForChanges();
-  const hourly = setInterval(() => {
-    if (!document.hidden) checkForChanges();
-  }, 60 * minute);
-  document.addEventListener("visibilitychange", comeBack);
-  window.addEventListener("focus", comeBack);
-  onScopeDispose(() => {
-    clearInterval(hourly);
-    document.removeEventListener("visibilitychange", comeBack);
-    window.removeEventListener("focus", comeBack);
-  });
-});
 
 /**
  * Turns cents into a price, such as $18.99. Empty when the price gets typed in at the register.
