@@ -4,7 +4,7 @@
       <p><strong>Events</strong> in the menu shows every book club and event you've made in Square. Upcoming ones are first, then past ones.</p>
       <ul>
         <li><strong>1 of 10 sold:</strong> 1 ticket is sold, out of 10 seats.</li>
-        <li><strong>6 left</strong> (green): there are still seats.</li>
+        <li><strong>6 left</strong> (blue): there are still seats.</li>
         <li><strong>Sold out</strong> (yellow): there are no seats left.</li>
         <li><strong>Oversold</strong> (red): more tickets were sold than there are seats.</li>
         <li><strong>A gray label:</strong> the event is over.</li>

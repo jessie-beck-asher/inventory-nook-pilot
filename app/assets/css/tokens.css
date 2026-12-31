@@ -54,29 +54,29 @@
 :root {
   --font-sans: "Figtree", "Segoe UI", system-ui, sans-serif;
 
-  /* Colors */
-  --top: light-dark(#f3dbe3, #47202f); /* Set by the store. The band across the top of every screen. */
-  --on-top: light-dark(#272325, #f6eef1); /* Worked out from top: dark or white, whichever reads. Text and focus ring on top. */
-  --main: light-dark(#7a1f42, #e79ab4); /* Set by the store. Main button, links, ticked boxes. Lighter in dark mode, so links stay readable. Text in it reads on page, panel and main-tint. */
-  --on-main: light-dark(#ffffff, #2a0f19); /* Worked out from main: dark or white, whichever reads. Text on main and main-deep. */
-  --main-deep: light-dark(#5c0124, #f5bfd0); /* Worked out from main. The main button under the pointer. */
-  --main-tint: light-dark(#f4edf0, #3a2530); /* Worked out from main. Selected and open rows. Text on it: ink, ink-soft, main, low, problem. */
-  --page: light-dark(#ffffff, #1d191b); /* Background of everything under the band, and of fields, chips and panels. Also the text on ink and problem. */
-  --panel: light-dark(#f6f2f4, #2a2427); /* Read-only fields, plain notices and rows under the pointer. Text on it: ink, ink-soft, main, low, problem, good. */
-  --ink: light-dark(#272325, #f1e9ec); /* Main text, chips that are on, and the undo bar. */
-  --ink-soft: light-dark(#5e5659, #bfb3b8); /* Authors and help text. Reads on page, panel and main-tint. */
-  --edge: light-dark(#8a8085, #8f8389); /* Outline of anything a person can click, type in or pick up. Dark enough to see on page. */
-  --line: light-dark(#d6cccf, #453c40); /* Thin rule between rows and around event tiles. Decoration only. */
-  --cover-line: light-dark(rgba(39, 35, 37, 0.15), rgba(255, 255, 255, 0.18)); /* Thin line around a cover, so a white one doesn't blend into the page. */
-  --mint: light-dark(#c3e6de, #2f6656); /* On, yes, more. A switch that is on, and the stepper under the pointer. Text on it: ink. */
-  --butter: light-dark(#ffe08a, #7a5f00); /* Look here. The Low sticker, attention notices and chips under the pointer. Text on it: ink, low. */
-  --sky: light-dark(#cfdcf5, #2f4268); /* One of four fields a cover can sit on in the open book. Text on it: ink. */
-  --low: light-dark(#874a00, #f0b45c); /* The word Low, in text. Reads on page, panel, main-tint and butter. */
-  --problem: light-dark(#a02114, #ff9d8e); /* Out of stock, errors and delete. Reads on page, panel, main-tint and problem-tint. */
-  --problem-tint: light-dark(#fdecea, #47201b); /* Background of a notice about something broken. */
-  --good: light-dark(#25613f, #7cc79b); /* The word Saved. Reads on page and panel. */
-  --focus: light-dark(#0b57a4, #7db8f5); /* Keyboard focus ring, 3px with a 3px gap, everywhere except on top and the undo bar. */
-  --scrim: light-dark(rgba(39, 35, 37, 0.5), rgba(0, 0, 0, 0.65)); /* Behind an open dialog. */
+  /* Colors. From Refactoring UI's palette 13: blue and yellow, with plain grays and red. */
+  --top: light-dark(#035388, #035388); /* Set by the store. The band across the top of every screen. */
+  --on-top: light-dark(#ffffff, #ffffff); /* Worked out from top: dark or white, whichever reads. Text and focus ring on top. */
+  --main: light-dark(#0b69a3, #5ed0fa); /* Set by the store. Main button, links, ticked boxes. Lighter in dark mode, so links stay readable. Text in it reads on page, panel and main-tint. */
+  --on-main: light-dark(#ffffff, #222222); /* Worked out from main: dark or white, whichever reads. Text on main and main-deep. */
+  --main-deep: light-dark(#035388, #81defd); /* Worked out from main. The main button under the pointer. */
+  --main-tint: light-dark(#e3f8ff, #3b3b3b); /* Worked out from main. Selected and open rows. Text on it: ink, ink-soft, main, low, problem. */
+  --page: light-dark(#ffffff, #222222); /* Background of everything under the band, and of fields, chips and panels. Also the text on ink and problem. */
+  --panel: light-dark(#f7f7f7, #3b3b3b); /* Read-only fields, plain notices and rows under the pointer. Text on it: ink, ink-soft, main, low, problem, good. */
+  --ink: light-dark(#222222, #f7f7f7); /* Main text, chips that are on, and the undo bar. */
+  --ink-soft: light-dark(#626262, #b1b1b1); /* Authors and help text. Reads on page, panel and main-tint. */
+  --edge: light-dark(#7e7e7e, #9e9e9e); /* Outline of anything a person can click, type in or pick up. Dark enough to see on page. */
+  --line: light-dark(#cfcfcf, #515151); /* Thin rule between rows and around event tiles. Decoration only. */
+  --cover-line: light-dark(rgba(34, 34, 34, 0.15), rgba(255, 255, 255, 0.18)); /* Thin line around a cover, so a white one doesn't blend into the page. */
+  --butter: light-dark(#fce588, #f0b429); /* Look here. Sold out, attention notices, and buttons under the pointer. Text on it: on-butter. */
+  --on-butter: #222222; /* Text on butter. Dark in both modes, because butter is bright in both. */
+  --sky: light-dark(#b3ecff, #0b69a3); /* On, yes, more. Seats left, and a switch that is on. Text on it: ink. */
+  --low: light-dark(#8d2b0b, #f7c948); /* The word Low, in text. Reads on page, panel, main-tint and butter. */
+  --problem: light-dark(#ab091e, #ff9b9b); /* Out of stock, errors and delete. Reads on page, panel, main-tint and problem-tint. */
+  --problem-tint: light-dark(#ffe3e3, #610316); /* Background of a notice about something broken. */
+  --good: light-dark(#147d64, #65d6ad); /* The word Saved. Reads on page and panel. */
+  --focus: light-dark(#127fbf, #5ed0fa); /* Keyboard focus ring, 3px with a 3px gap, everywhere except on top and the undo bar. */
+  --scrim: light-dark(rgba(34, 34, 34, 0.5), rgba(0, 0, 0, 0.65)); /* Behind an open dialog. */
 
   /* Pictures. Icons are only shapes: nook-icon fills them with the color of the text around them. */
   --select-caret: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Cpath d=%22M216.49%2C104.49l-80%2C80a12%2C12%2C0%2C0%2C1-17%2C0l-80-80a12%2C12%2C0%2C0%2C1%2C17-17L128%2C159l71.51-71.52a12%2C12%2C0%2C0%2C1%2C17%2C17Z%22/%3E%3C/svg%3E"); /* The arrow on a dropdown and on a staff row. */

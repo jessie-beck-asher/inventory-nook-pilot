@@ -306,6 +306,7 @@ body {
 
 .nook-button:hover {
   background: var(--butter);
+  color: var(--on-butter);
 }
 
 .nook-button--main {
@@ -316,6 +317,7 @@ body {
 
 .nook-button--main:hover {
   background: var(--main-deep);
+  color: var(--on-main);
 }
 
 .nook-button--delete {
@@ -415,7 +417,7 @@ body {
 }
 
 .nook-switch:checked {
-  background: var(--mint);
+  background: var(--sky);
 }
 
 .nook-switch:checked::before {
@@ -548,6 +550,7 @@ body {
 
 .nook-choice .nook-input:hover {
   background: var(--butter);
+  color: var(--on-butter);
 }
 
 .nook-choice .nook-icon {
@@ -583,6 +586,7 @@ body {
 
 .nook-pick button:hover {
   background: var(--butter);
+  color: var(--on-butter);
 }
 
 .nook-pick button[aria-pressed="true"] {
@@ -689,14 +693,14 @@ body {
   white-space: nowrap;
 }
 
-.nook-label--green {
-  background: var(--mint);
+.nook-label--blue {
+  background: var(--sky);
   color: var(--ink);
 }
 
 .nook-label--yellow {
   background: var(--butter);
-  color: var(--ink);
+  color: var(--on-butter);
 }
 
 .nook-label--red {
@@ -861,6 +865,7 @@ body {
 
 .nook-notice--attention {
   background: var(--butter);
+  color: var(--on-butter);
 }
 
 .nook-notice--problem {
