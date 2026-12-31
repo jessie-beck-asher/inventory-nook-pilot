@@ -599,6 +599,7 @@ body {
  * nook-cover--row: The small one for lists.
  * nook-sticker: A word on the corner, only when a book needs a look.
  * nook-status: The same word in a list or a sentence.
+ * --strong: Filled in, for something people need to notice, such as an event that's sold out.
  */
 .nook-cover {
   position: relative;
@@ -678,6 +679,11 @@ body {
   color: var(--problem);
 }
 
+.nook-sticker--strong {
+  background: var(--problem);
+  color: var(--page);
+}
+
 .nook-status {
   font-weight: 700;
   white-space: nowrap;
@@ -685,6 +691,14 @@ body {
 
 .nook-status--out {
   color: var(--problem);
+}
+
+.nook-status--strong {
+  justify-self: end;
+  padding: 1px 9px;
+  border-radius: var(--radius-small);
+  background: var(--problem);
+  color: var(--page);
 }
 
 /**

@@ -34,6 +34,7 @@ const connectAgain = () =>
  * out of the logs. Then it throws a plain 502, or connectAgain when Square won't take the store's token.
  * lostAccess: 401 means the token ran out or access was removed. INSUFFICIENT_SCOPES means we need a permission the
  *   owner hasn't allowed yet.
+ * notFound: Square doesn't have what was asked for. Goes along with the 502, for callers that can carry on without it.
  * Square-Version: Keeps Square's answers in the shape we built for, until we choose to change it in shared/settings.ts.
  * timeout: Gives up after 8 seconds, so the person waiting gets an answer.
  */
@@ -69,6 +70,7 @@ async function sendToSquare<Answer>(
     throw createError({
       statusCode: 502,
       statusMessage: "Square didn't answer the way we expected",
+      data: { notFound: statusCode === 404 },
     });
   }
 }

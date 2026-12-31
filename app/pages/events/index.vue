@@ -8,10 +8,17 @@
       Square isn't connected right now. A store owner can connect it from Home.
     </p>
     <p v-else-if="error" class="nook-notice nook-notice--problem" role="alert">
-      Couldn't get your events from Square. Wait a minute, then reload the page.
+      Couldn't get your events from Square. We'll try again in a minute.
     </p>
     <p v-else-if="!events" role="status">Getting your events from Square...</p>
     <template v-else>
+      <p
+        v-if="outOfDate"
+        class="nook-notice nook-notice--attention"
+        role="status"
+      >
+        Couldn't check Square just now, so this might be out of date.
+      </p>
       <div class="nook-bar">
         <p>{{ count }} {{ count === 1 ? "event" : "events" }}</p>
         <div class="nook-pick" role="group" aria-label="Show as">
@@ -37,35 +44,43 @@
         <p v-if="part.events.length === 0">{{ part.empty }}</p>
 
         <ul v-else-if="view === 'tiles'" class="nook-grid">
-          <li v-for="event in part.events" :key="event.id" class="nook-book">
+          <li v-for="event in part.events" :key="event.id" class="nook-book event">
             <BookCover
               :book="{ coverUrl: event.pictureUrl, stock: event.left }"
-              :sticker="left(event)"
+              :sticker="seatsLeft(event)"
+              :strong="part.current"
               blank="No picture yet"
             />
-            <span class="nook-title-book">{{ event.name }}</span>
-            <span class="nook-book__facts">{{ when(event) }}</span>
-            <span class="nook-book__facts sold">{{ sold(event) }}</span>
+            <NuxtLink class="nook-title-book open" :to="`/events/${event.id}`">
+              {{ event.name }}
+            </NuxtLink>
+            <span class="nook-book__facts">{{ eventTime(event) }}</span>
+            <span class="nook-book__facts sold">{{ ticketsSold(event) }}</span>
           </li>
         </ul>
 
         <ul v-else class="nook-list">
-          <li v-for="event in part.events" :key="event.id" class="nook-row row">
+          <li v-for="event in part.events" :key="event.id" class="nook-row row event">
             <BookCover
               :book="{ coverUrl: event.pictureUrl, stock: event.left }"
               blank="No picture yet"
               small
             />
             <div>
-              <span class="nook-title-book">{{ event.name }}</span>
-              <span class="nook-small">{{ when(event) }}</span>
+              <NuxtLink class="nook-title-book open" :to="`/events/${event.id}`">
+              {{ event.name }}
+            </NuxtLink>
+              <span class="nook-small">{{ eventTime(event) }}</span>
             </div>
-            <span class="nook-number sold">{{ sold(event) }}</span>
+            <span class="nook-number sold">{{ ticketsSold(event) }}</span>
             <span
               class="nook-number"
-              :class="{ 'nook-status nook-status--out': event.left !== null && event.left <= 0 }"
+              :class="{
+                'nook-status nook-status--out': noneLeft(event),
+                'nook-status--strong': noneLeft(event) && part.current,
+              }"
             >
-              {{ left(event) }}
+              {{ seatsLeft(event) }}
             </span>
           </li>
         </ul>
@@ -79,11 +94,15 @@ useHead({ title: "Events" });
 
 /**
  * The store's events, straight from Square. Loads in the browser after the page shows, so a slow answer can't hold up the page.
+ * useState: Remembers the list while the app is open, so coming back to this page shows it right away.
+ * id: Each person has their own, so if someone else signs in on this browser, they never see the last person's list.
  */
-const { data: events, error } = useFetch("/api/events", {
-  lazy: true,
-  server: false,
-});
+const user = useState<{ id: string } | null>("user");
+const load = () => $fetch("/api/events");
+const events = useState<Awaited<ReturnType<typeof load>> | undefined>(
+  `events-${user.value?.id}`,
+);
+const { error, outOfDate } = useEventData(events, load);
 
 /**
  * view: Remembered in a cookie for a year, separately from the one on Books.
@@ -96,54 +115,24 @@ const view = useCookie<"tiles" | "list">("nook_events_view", {
 const count = computed(
   () => (events.value?.upcoming.length ?? 0) + (events.value?.past.length ?? 0),
 );
+
+/**
+ * current: Makes "Sold out" and "Oversold" stand out. Past events say it quietly, because there's nothing left to do.
+ */
 const parts = computed(() => [
   {
     name: "Upcoming",
+    current: true,
     events: events.value?.upcoming ?? [],
     empty: "No upcoming events. New ones are made in Square.",
   },
   {
     name: "Past",
+    current: false,
     events: events.value?.past ?? [],
     empty: "No past events yet.",
   },
 ]);
-
-/**
- * The date and time an event starts, such as "Wed, Feb 24, 2027, 7:00 PM", in the time zone where it happens.
- */
-function when(event: { startsAt: string | null; timeZone: string }) {
-  if (!event.startsAt) return "No date in Square";
-  return new Date(event.startsAt).toLocaleString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: event.timeZone,
-  });
-}
-
-/**
- * Tickets sold, such as "1 of 10 sold". total is null when Square isn't counting seats.
- */
-function sold(event: { sold: number; total: number | null }) {
-  return event.total === null
-    ? `${event.sold} sold`
-    : `${event.sold} of ${event.total} sold`;
-}
-
-/**
- * Seats left, for the list. Tiles use it for their sticker, which only shows when there are none left.
- * null: Square isn't counting seats, so there's nothing to say.
- * Oversold: Square's count goes below zero when more tickets are sold than there are seats.
- */
-function left(event: { left: number | null }) {
-  if (event.left === null) return "";
-  if (event.left < 0) return "Oversold";
-  return event.left === 0 ? "Full" : `${event.left} left`;
-}
 </script>
 
 <style scoped>
@@ -153,6 +142,19 @@ function left(event: { left: number | null }) {
 .heading {
   font-size: var(--text-open);
   font-weight: 800;
+}
+
+/**
+ * open: The link on an event's name. ::after stretches it over the whole tile or row, so all of it can be pressed.
+ */
+.event {
+  position: relative;
+}
+
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 /**

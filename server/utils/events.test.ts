@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countSold, splitEvents, toEvent, type SquareEvent } from "./events";
+import { countByOrder, countSold, splitEvents, toEvent, type SquareEvent } from "./events";
 
 const change = (from_state: string, to_state: string, quantity: string) => ({
   adjustment: { catalog_object_id: "ticket", from_state, to_state, quantity },
@@ -67,5 +67,32 @@ describe("splitEvents", () => {
     const { upcoming, past } = splitEvents(events, Date.parse("2027-02-01T00:00:00Z"));
     expect(upcoming.map(({ id }) => id)).toEqual(["happening-now", "later", "no-date"]);
     expect(past.map(({ id }) => id)).toEqual(["last-month", "long-ago"]);
+  });
+});
+
+describe("countByOrder", () => {
+  const sale = (from_state: string, to_state: string, quantity: string, transaction_id: string) => ({
+    adjustment: { from_state, to_state, quantity, transaction_id },
+  });
+
+  it("counts each order's tickets", () => {
+    const changes = [
+      { adjustment: { from_state: "NONE", to_state: "IN_STOCK", quantity: "10" } },
+      sale("IN_STOCK", "SOLD", "2", "ana"),
+      sale("IN_STOCK", "SOLD", "1", "sam"),
+    ];
+    expect([...countByOrder(changes, [])]).toEqual([["ana", 2], ["sam", 1]]);
+  });
+
+  it("takes refunds off, whichever order Square files them under", () => {
+    const changes = [
+      sale("IN_STOCK", "SOLD", "2", "ana"),
+      sale("SOLD", "RETURNED_BY_CUSTOMER", "1", "ana"),
+      sale("IN_STOCK", "SOLD", "1", "sam"),
+      sale("SOLD", "RETURNED_BY_CUSTOMER", "1", "sam-refund"),
+      sale("RETURNED_BY_CUSTOMER", "IN_STOCK", "1", "sam-refund"),
+    ];
+    const orders = [{ id: "sam-refund", returns: [{ source_order_id: "sam" }] }];
+    expect([...countByOrder(changes, orders)]).toEqual([["ana", 1]]);
   });
 });
