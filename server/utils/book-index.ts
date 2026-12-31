@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { bookIndex, squareConnection } from "../database/schema";
+import { bookIndex, keptTitles, squareConnection } from "../database/schema";
 
 /**
  * Keeps book_index matching Square. Any file in server/ can use updateBooks without importing it.
@@ -30,7 +30,7 @@ async function replaceBooks(storeId: number) {
  * Asks Square what changed since the last check and updates only those books. Returns whether anything was different.
  * If the store was never checked, it copies everything instead.
  * gone: Items that aren't books anymore: deleted, archived, or without an ISBN. Other items are in here too, such as a
- *   candle someone edited. They have no row, so deleting them does nothing.
+ *   candle someone edited. They have no row, so deleting them does nothing. Their kept titles go too.
  * recounted: Books whose stock count changed. A sale doesn't change the item itself, so this is a separate question.
  * stock: Asked for again by book, because Square only sends the locations that changed, and we need them all added up.
  * stopIfBeaten: Two people can open Home at once. If someone else's check saved first, ours may be older, so it's thrown
@@ -83,6 +83,14 @@ export async function updateBooks(storeId: number) {
         and(
           eq(bookIndex.storeId, storeId),
           inArray(bookIndex.squareItemId, gone),
+        ),
+      ),
+    database
+      .delete(keptTitles)
+      .where(
+        and(
+          eq(keptTitles.storeId, storeId),
+          inArray(keptTitles.squareItemId, gone),
         ),
       ),
     ...newCounts.map(({ id }) =>

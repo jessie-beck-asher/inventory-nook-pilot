@@ -37,7 +37,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - The look lives in `app/assets/css`. `tokens.css` has every color, each with a light and a dark value, and any size or space that's used in more than one place. A one-off size can stay in `nook.css`. `nook.css` also has the shared parts (the `nook-` classes). Pages use those by name and never set a color of their own. Every page sits inside `NookScreen`, which draws the band, the menu and the title.
 - Every Square call uses `callSquare` in `server/utils/square.ts`. It gets the store's token, renews it when needed, and logs only Square's error codes. Never call Square another way. Only getting and renewing tokens is separate, in `server/utils/square-tokens.ts`, because the weekly job in `netlify/functions` shares it and runs without Nuxt. When it throws 409, the store has to connect again; 502 means Square is slow or down. Pages show a different message for each.
 - Cleanup rules (title format, categories, variations, problem checks) are plain functions with no framework code, and have unit tests.
-- Nothing named after a store in the code. Store-specific rules live in the settings file. Categories are read from Square, never hardcoded.
+- Nothing named after a store in the code. Each store sets its own rules on the Settings page, and they're saved on its row in `stores`. Categories are read from Square, never hardcoded.
 
 ## Stack
 
@@ -66,7 +66,7 @@ It is not a POS and never runs on the register. Square is the source of truth. T
 - **Config values stay on the server.** Read `runtimeConfig` only in files under `server/`, never in pages, components or anything else under `app/`. Never send a config value to the browser or write one into a file. The one exception is the Square application ID: it isn't secret, and it has to be in the link to Square.
 - **This repo is public.** Never commit keys, `.env` files, Square data, catalog exports, customer names or emails, or screenshots with real data.
 - Never touch an item's price or custom attributes.
-- Before changing an item, save a "before" copy in `item_changes`, then send Square the version that was read. Square rejects the change if the item changed since.
+- Before changing an item, save a "before" copy in `item_changes`, then send Square the whole item with the version that was read, because it clears anything left out. Read the item again right before saving, and stop if the field being changed isn't what the person saw. Square only rejects a save when the same field changed since that version.
 - Customer names and emails are read live from Square and never stored, logged, or sent to Gemini.
 - `book_index` is a cache: only ever written from Square, never edited by the app.
 - Every table we design has a `store_id` column, except `stores` itself. Of Better Auth's tables, only `user` has one.

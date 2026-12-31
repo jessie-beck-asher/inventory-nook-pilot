@@ -8,6 +8,8 @@
         <li><strong>Sort:</strong> by title, A to Z or Z to A.</li>
         <li><strong>Filter:</strong> pick <strong>Out of stock</strong> to see only the books with none left. Pick <strong>All books</strong> to see everything again.</li>
       </ul>
+      <h2 class="nook-title-section">Looking at one book</h2>
+      <p>Click a book to see its title, categories, ISBN, price, description and how many are on hand. It comes straight from Square each time you open it.</p>
       <h2 class="nook-title-section">If something looks out of date</h2>
       <p>Inventory Nook checks Square for changes when you open Home or Books, when you come back to them, and every hour while they're open.</p>
       <p>To check right now, reload the page.</p>

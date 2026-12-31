@@ -1,7 +1,8 @@
-import { eq } from "drizzle-orm";
+import { eq, lt } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
-import { squareConnection } from "../../server/database/schema";
+import { itemChanges, squareConnection } from "../../server/database/schema";
 import { renewSquareTokens } from "../../server/utils/square-tokens";
+import { settings } from "../../shared/settings";
 
 /**
  * When Netlify runs this: Mondays at 10:00 UTC, which is early morning in the US. Only the live site runs it by itself.
@@ -10,7 +11,8 @@ import { renewSquareTokens } from "../../server/utils/square-tokens";
 export const config = { schedule: "0 10 * * 1" };
 
 /**
- * Renews every store's Square token, so a store that hasn't opened the app in a while stays connected.
+ * The weekly job. Renews every store's Square token, so a store that hasn't opened the app in a while stays connected.
+ * Then it deletes the copies we keep for undoing changes, once they're too old.
  * It's a backup: the app also renews a store's token when someone uses it. See getSquareToken in server/utils/square.ts.
  * process.env: Netlify runs this file by itself, without Nuxt, so there's no runtimeConfig to read from.
  * Promise.all: Renews the stores at the same time, because Netlify stops the job after 30 seconds and one slow store
@@ -43,4 +45,7 @@ export default async function renewAll() {
     }),
   );
   console.log(`Renewed ${renewedCount} of ${connections.length} Square tokens.`);
+
+  const oldest = new Date(Date.now() - settings.undoDays * 24 * 60 * 60 * 1000);
+  await database.delete(itemChanges).where(lt(itemChanges.changedAt, oldest));
 }

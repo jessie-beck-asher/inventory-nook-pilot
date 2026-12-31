@@ -47,7 +47,9 @@
       <li v-for="book in books" :key="book.id" class="nook-book">
         <BookCover :book="book" />
         <span class="nook-book__facts on-hand">{{ book.stock }} on hand</span>
-        <span class="nook-title-book title">{{ book.title }}</span>
+        <NuxtLink class="nook-title-book title" :to="`/books/${book.id}`">
+          {{ book.title }}
+        </NuxtLink>
       </li>
     </ul>
 
@@ -55,7 +57,9 @@
       <li v-for="book in books" :key="book.id" class="nook-row">
         <BookCover :book="book" small />
         <div>
-          <span class="nook-title-book title">{{ book.title }}</span>
+          <NuxtLink class="nook-title-book title" :to="`/books/${book.id}`">
+            {{ book.title }}
+          </NuxtLink>
           <span class="nook-small nook-number">ISBN {{ book.isbn }}</span>
         </div>
         <span class="nook-number">{{ price(book.priceCents) }}</span>
@@ -246,9 +250,21 @@ function price(cents: number | null) {
 <style scoped>
 /**
  * A book's title is plain and how many are on hand is bold, because the count is what people scan for.
+ * title: The link to the book's page. ::after stretches it over the whole book, so all of it can be pressed.
  */
+.nook-book,
+.nook-row {
+  position: relative;
+}
+
 .title {
   font-weight: 400;
+}
+
+.title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .on-hand {
